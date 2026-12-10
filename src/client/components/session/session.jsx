@@ -2,6 +2,8 @@
  * terminal/sftp wrapper
  */
 import { createRef, lazy, Suspense } from 'react'
+import { createPortal } from 'react-dom'
+import { workbenchSftpDock, isWorkbenchSshTab } from '../main/workbench-dock'
 import { Component } from 'manate/react/class-components'
 import Term from '../terminal/terminal.jsx'
 import TermSearch from '../terminal/term-search'
@@ -83,7 +85,13 @@ export default class SessionWrapper extends Component {
     return this.props.tab.enableSftp === false
   }
 
+  usesWorkbenchDock = () => isWorkbenchSshTab(this.props.tab)
+
   handleSshSftpSplitView = () => {
+    if (this.usesWorkbenchDock()) {
+      window.store.handleSidebarPanelTab(window.store.sidebarPanelTab === 'files' ? 'bookmarks' : 'files')
+      return
+    }
     const nv = !this.props.tab.sshSftpSplitView
     this.editTab({
       sshSftpSplitView: nv
@@ -92,6 +100,7 @@ export default class SessionWrapper extends Component {
   }
 
   canSplitView = () => {
+    if (this.usesWorkbenchDock()) return true
     const {
       width,
       height
@@ -205,6 +214,11 @@ export default class SessionWrapper extends Component {
   }
 
   onChangePane = pane => {
+    if (this.usesWorkbenchDock()) {
+      window.store.handleSidebarPanelTab(pane === paneMap.fileManager ? 'files' : 'bookmarks')
+      this.editTab({ pane: paneMap.terminal })
+      return
+    }
     const update = {
       pane
     }
@@ -324,7 +338,7 @@ export default class SessionWrapper extends Component {
       )
     }
 
-    const cls = pane === paneMap.terminal ||
+    const cls = this.usesWorkbenchDock() || pane === paneMap.terminal ||
       (sshSftpSplitView && this.canSplitView())
       ? 'terms-box'
       : 'terms-box hide'
@@ -408,6 +422,7 @@ export default class SessionWrapper extends Component {
     const height = this.props.computeHeight(
       this.props.height
     )
+    if (this.usesWorkbenchDock()) return { width, height }
     if (!this.canSplitView() || !this.props.tab.sshSftpSplitView) {
       return {
         width,
@@ -456,6 +471,16 @@ export default class SessionWrapper extends Component {
       height,
       pane,
       ...this.calcSftpWidthHeight()
+    }
+    if (this.usesWorkbenchDock()) {
+      const active = this.props.activeTabId === id
+      return createPortal(
+        <div className='wb-sftp-session' style={{ display: active ? 'block' : 'none' }}>
+          <Sftp {...exts} docked active={active} sshSftpSplitView width={Math.max(145, window.store.leftSidePanelWidth - 32)} height={Math.max(160, window.store.height - 149)} />
+        </div>,
+        workbenchSftpDock,
+        id
+      )
     }
     return (
       <div className={cls}>
@@ -575,6 +600,9 @@ export default class SessionWrapper extends Component {
   }
 
   renderViews = () => {
+    if (this.usesWorkbenchDock()) {
+      return <>{this.renderSftp()}{this.renderTerminals()}</>
+    }
     if (this.isNotTerminalType()) {
       return this.renderTerminals()
     }

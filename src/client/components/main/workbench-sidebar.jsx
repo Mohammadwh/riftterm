@@ -1,15 +1,28 @@
-import { useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { auto } from 'manate/react'
-import { StarFilled, HistoryOutlined, PlusOutlined, DownOutlined, UpOutlined, SettingOutlined, CodeOutlined, ImportOutlined } from '@ant-design/icons'
+import { StarFilled, HistoryOutlined, PlusOutlined, DownOutlined, UpOutlined, SettingOutlined, CodeOutlined, ImportOutlined, FolderOpenOutlined } from '@ant-design/icons'
 import BookmarkSelect from '../sidebar/bookmark-select'
 import HistoryPanel from '../sidebar/history'
 import QuickConnect from '../tabs/quick-connect'
+import { workbenchSftpDock, isWorkbenchSshTab } from './workbench-dock'
 import './workbench.styl'
 
 export default auto(function WorkbenchSidebar ({ store }) {
   const drag = useRef(null)
   const [dragging, setDragging] = useState(false)
-  const page = store.sidebarPanelTab === 'history' ? 'history' : 'bookmarks'
+  const hostRef = useRef(null)
+  const tab = store.tabs.find(item => item.id === store.activeTabId)
+  const remoteAvailable = isWorkbenchSshTab(tab)
+  const page = store.sidebarPanelTab === 'files' && remoteAvailable ? 'files' : store.sidebarPanelTab === 'history' ? 'history' : 'bookmarks'
+  useLayoutEffect(() => {
+    const host = hostRef.current
+    host.appendChild(workbenchSftpDock)
+    return () => { if (host.contains(workbenchSftpDock)) host.removeChild(workbenchSftpDock) }
+  }, [])
+  useEffect(() => {
+    if (remoteAvailable) store.handleSidebarPanelTab('files')
+    else if (store.sidebarPanelTab === 'files') store.handleSidebarPanelTab('bookmarks')
+  }, [tab?.id, tab?.status, remoteAvailable])
   const select = page => store.handleSidebarPanelTab(page)
   const startResize = e => {
     e.currentTarget.setPointerCapture(e.pointerId)
@@ -34,13 +47,14 @@ export default auto(function WorkbenchSidebar ({ store }) {
       <div className='wb-sidebar-body'>
         <nav className='wb-side-rail' aria-label='Sidebar views'>
           <button type='button' title='Saved sessions' aria-pressed={page === 'bookmarks'} onClick={() => select('bookmarks')}><StarFilled /><span>Sessions</span></button>
+          <button type='button' title='Remote file browser' aria-pressed={page === 'files'} disabled={!remoteAvailable} onClick={() => select('files')}><FolderOpenOutlined /><span>SFTP</span></button>
           <button type='button' title='Connection history' aria-pressed={page === 'history'} onClick={() => select('history')}><HistoryOutlined /><span>History</span></button>
           <button type='button' title='Quick commands' onClick={() => store.toggleQuickCommandsPanel()}><CodeOutlined /><span>Commands</span></button>
           <button type='button' title='Settings' onClick={() => store.openSetting()}><SettingOutlined /><span>Settings</span></button>
         </nav>
         <section className='wb-session-dock'>
           <header className='wb-dock-title'>
-            {page === 'bookmarks' ? <><StarFilled /> <strong>User sessions</strong></> : <><HistoryOutlined /> <strong>Recent sessions</strong></>}
+            {page === 'files' ? <><FolderOpenOutlined /> <strong>SSH browser</strong></> : page === 'bookmarks' ? <><StarFilled /> <strong>User sessions</strong></> : <><HistoryOutlined /> <strong>Recent sessions</strong></>}
             <button type='button' title='New session' aria-label='New session' onClick={() => store.onNewSsh()}><PlusOutlined /></button>
           </header>
           {page === 'bookmarks' && (
@@ -51,11 +65,12 @@ export default auto(function WorkbenchSidebar ({ store }) {
               <span>{store.bookmarks.length} saved</span>
             </div>
           )}
-          <div className='wb-dock-content'>
-            {page === 'bookmarks'
-              ? <BookmarkSelect store={store} from='workbench' />
-              : <HistoryPanel store={store} />}
+          <div className='wb-dock-content' style={{ display: page === 'files' ? 'none' : undefined }}>
+            {page === 'history'
+              ? <HistoryPanel store={store} />
+              : <BookmarkSelect store={store} from='workbench' />}
           </div>
+          <div className='wb-remote-dock' ref={hostRef} style={{ display: page === 'files' ? 'flex' : 'none' }} />
           {page === 'bookmarks' && !store.bookmarks.length && !store.initLoadingData && (
             <div className='wb-dock-empty'>
               <p>No saved sessions yet.</p>

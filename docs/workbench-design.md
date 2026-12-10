@@ -42,3 +42,10 @@ bash scripts/install-workbench.sh
 ```
 
 The launcher uses the unbundled Electron app under work/app and a separate Workbench profile. On Hyprland use `electerm-workbench --ozone-platform=x11` if native Wayland fails. The upstream Electerm updater is disabled for this derivative. Run the disposable-profile smoke test with the project Electron executable and scripts/smoke-workbench.cjs; the screenshot files are generated in work/.
+
+
+## Session dialog and SSH browser
+Workbench opens a standalone protocol selector and reuses the upstream validated connection forms. SSH connection options are grouped into Basic, Advanced, SSH browser, Network/Gateway, and Bookmark settings. The active SSH tab owns a persistent remote-only SFTP browser in the left dock. It reuses upstream directory navigation, file selection, editing, transfer queue and context menus. Switching between Sessions and SFTP preserves the active connection and directory.
+The upload and download buttons select local files/folders and enqueue the same upstream transfers. Run the loopback integration smoke test with the project's Electron executable:
+    node_modules/electron/dist/electron scripts/smoke-workbench-ssh.cjs --ozone-platform=x11 --password-store=gnome-libsecret
+Verified: protocol selection, SSH authentication to an isolated local fixture, automatic SSH browser, mouse double-click folder navigation, upload and download with content comparison, and dock switching. File picker results are supplied by the test fixture, and no user credentials or real servers are used.

@@ -1,0 +1,131 @@
+// Integration smoke test for the Workbench desktop shell. Only loopback SSH
+// and disposable data directories are used; no user servers or profiles.
+const { app, dialog } = require('electron')
+const fs = require('node:fs')
+const os = require('node:os')
+const path = require('node:path')
+const { startTestSshServer, stopTestSshServer, ensureKnownHostsEntry, TEST_USERNAME, TEST_PASSWORD } = require('../src/test/integration/lib/ssh-test-server')
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'workbench-ssh-smoke-'))
+const profile = path.join(root, 'profile')
+const home = path.join(root, 'home')
+const remote = path.join(root, 'remote')
+const output = path.join(root, 'downloads')
+const source = path.join(root, 'upload-smoke.txt')
+for (const dir of [profile, home, remote, output, path.join(remote, 'docs')]) fs.mkdirSync(dir, { recursive: true })
+fs.writeFileSync(path.join(remote, 'docs', 'readme.txt'), 'remote fixture\n')
+fs.writeFileSync(source, 'workbench upload fixture\n')
+process.env.WORKBENCH_PROFILE = profile
+process.env.NODE_ENV = 'production'
+process.env.HOME = home
+app.setPath('home', home)
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms))
+let server
+let completed = false
+let nextDialogSelection
+const nativeDialog = dialog.showOpenDialogSync.bind(dialog)
+dialog.showOpenDialogSync = (...args) => {
+  if (nextDialogSelection) {
+    const selection = nextDialogSelection
+    nextDialogSelection = undefined
+    return selection
+  }
+  return nativeDialog(...args)
+}
+async function finish (code) {
+  if (completed) return
+  completed = true
+  clearTimeout(timer)
+  if (server) await stopTestSshServer(server)
+  app.exit(code)
+}
+const timer = setTimeout(() => { console.error('SSH_SMOKE_TIMEOUT'); finish(1) }, 80000)
+
+function registerWindow (win) {
+  win.webContents.once('did-finish-load', async () => {
+    const evaluate = js => win.webContents.executeJavaScript(js)
+    const waitFor = async (js, label, timeout = 12000) => {
+      const deadline = Date.now() + timeout
+      while (Date.now() < deadline) {
+        if (await evaluate(js)) return
+        await pause(150)
+      }
+      const state = await evaluate('JSON.stringify({tab:window.store?.currentTab?.status, type:window.store?.currentTab?.type, pane:window.store?.sidebarPanelTab, sftp:!!window.refs?.get("sftp-"+window.store?.activeTabId), dock:document.querySelector(".wb-sftp-host")?.childElementCount, notes:document.querySelector(".wb-sftp-note")?.textContent})')
+      throw new Error(label + ': ' + state)
+    }
+    const click = selector => evaluate(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el || el.disabled) return false; el.click(); return true })()`)
+    const mouse = async (selector, count = 1) => {
+      const box = await evaluate(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) return null; el.scrollIntoView({block:'nearest'}); const r = el.getBoundingClientRect(); return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2),w:r.width,h:r.height} })()`)
+      if (!box || box.w < 1 || box.h < 1) throw new Error('Missing visible mouse target: ' + selector)
+      win.webContents.sendInputEvent({ type: 'mouseMove', x: box.x, y: box.y })
+      win.webContents.sendInputEvent({ type: 'mouseDown', x: box.x, y: box.y, button: 'left', clickCount: count })
+      win.webContents.sendInputEvent({ type: 'mouseUp', x: box.x, y: box.y, button: 'left', clickCount: count })
+    }
+    try {
+      win.setMinimumSize(900, 550)
+      win.setContentSize(1280, 800)
+      win.show()
+      win.maximize()
+      await waitFor('window.store?.configLoaded && !!document.querySelector(".wb-sidebar") && innerWidth >= 850', 'Desktop not ready')
+      await click('.workbench-toolbar button[title=Session]')
+      await waitFor('!!document.querySelector(".wb-protocols") && !!document.querySelector(".wb-connection-form input")', 'New session dialog missing')
+      await waitFor('document.querySelector(".wb-protocols").querySelectorAll("button").length === 9', 'Protocol selector missing')
+      fs.writeFileSync(path.resolve(__dirname, '../work/workbench-session-dialog.png'), (await win.webContents.capturePage()).toPNG())
+      await click('.wb-protocols button[title=RDP]')
+      await waitFor('document.querySelector(".wb-protocols button[title=RDP]").getAttribute("aria-pressed") === "true"', 'RDP protocol switch')
+      await click('.wb-protocols button[title=SSH]')
+      await waitFor('document.querySelector(".wb-protocols button[title=SSH]").getAttribute("aria-pressed") === "true"', 'SSH protocol switch')
+      await click('.wb-session-dialog .ant-modal-close')
+      await waitFor('!window.store.workbenchSessionDialog', 'Session dialog close')
+      console.log('SESSION_DIALOG_OK')
+
+      await evaluate(`window.store.addTab(${JSON.stringify({ type: 'ssh', title: 'Local SSH fixture', host: '127.0.0.1', username: TEST_USERNAME, password: TEST_PASSWORD, port: server.address().port, authType: 'password', useSshAgent: false, enableSsh: true, enableSftp: true, startDirectory: '/', startDirectoryLocal: home, sshSftpSplitView: true, pane: 'terminal' })})`)
+      await waitFor('document.querySelector(".wb-remote-dock .sftp-remote-section .real-file-item[title=docs]") && document.querySelector(".wb-remote-dock").getBoundingClientRect().width > 0', 'SSH browser listing missing', 24000)
+      await waitFor('window.store.currentTab?.status === "success"', 'SSH terminal connection', 10000)
+      const pane = '.wb-remote-dock .sftp-remote-section'
+      if (await evaluate('document.querySelectorAll(".wb-remote-dock .sftp-local-section").length')) throw new Error('Local files should not occupy the SSH browser')
+      console.log('SSH_BROWSER_OK')
+      await mouse(pane + ' .real-file-item[title=docs]', 2)
+      await waitFor('document.querySelector(".wb-remote-dock input[aria-label=\'Remote directory\']")?.value === "/docs"', 'Mouse directory navigation')
+      await waitFor('!!document.querySelector(".wb-remote-dock .real-file-item[title=\'readme.txt\']")', 'Directory contents missing')
+      console.log('MOUSE_NAVIGATION_OK')
+      // Replace the native picker in this isolated renderer only. The file
+      // listing, transfer queue, SFTP transport and local writes are real.
+      nextDialogSelection = [source]
+      await click(pane + ' button[aria-label="Upload files"]')
+      const deadline = Date.now() + 18000
+      const uploaded = path.join(remote, 'docs', 'upload-smoke.txt')
+      const expected = fs.readFileSync(source, 'utf8')
+      while ((!fs.existsSync(uploaded) || fs.readFileSync(uploaded, 'utf8') !== expected) && Date.now() < deadline) await pause(200)
+      if (!fs.existsSync(path.join(remote, 'docs', 'upload-smoke.txt'))) throw new Error('Upload did not complete')
+      if (fs.readFileSync(path.join(remote, 'docs', 'upload-smoke.txt'), 'utf8') !== fs.readFileSync(source, 'utf8')) throw new Error('Upload mismatch')
+      console.log('UPLOAD_OK')
+      await mouse(pane + ' .real-file-item[title="readme.txt"]')
+      await waitFor('!document.querySelector(".wb-remote-dock button[aria-label=\'Download selected\']")?.disabled', 'Mouse file selection')
+      nextDialogSelection = [output]
+      await click(pane + ' button[aria-label="Download selected"]')
+      const downloadDeadline = Date.now() + 18000
+      const downloaded = path.join(output, 'readme.txt')
+      const expectedDownload = fs.readFileSync(path.join(remote, 'docs', 'readme.txt'), 'utf8')
+      while ((!fs.existsSync(downloaded) || fs.readFileSync(downloaded, 'utf8') !== expectedDownload) && Date.now() < downloadDeadline) await pause(200)
+      if (!fs.existsSync(path.join(output, 'readme.txt')) || fs.readFileSync(path.join(output, 'readme.txt'), 'utf8') !== 'remote fixture\n') throw new Error('Download mismatch')
+      console.log('DOWNLOAD_OK')
+      await click('.wb-side-rail button[title="Saved sessions"]')
+      await waitFor('window.store.sidebarPanelTab === "bookmarks" && !!document.querySelector(".wb-dock-content .tree-list")', 'Session tree not accessible')
+      await click('.wb-side-rail button[title="Remote file browser"]')
+      await waitFor('document.querySelector(".wb-remote-dock input[aria-label=\'Remote directory\']")?.value === "/docs"', 'SFTP state not retained')
+      fs.writeFileSync(path.resolve(__dirname, '../work/workbench-ssh-browser.png'), (await win.webContents.capturePage()).toPNG())
+      console.log('SSH_SMOKE_OK')
+      await finish(0)
+    } catch (error) {
+      console.error('SSH_SMOKE_FAILED', error.stack || error.message)
+      try { fs.writeFileSync(path.resolve(__dirname, '../work/workbench-ssh-failure.png'), (await win.webContents.capturePage()).toPNG()) } catch (_) {}
+      await finish(1)
+    }
+  })
+}
+app.on('browser-window-created', (_event, win) => registerWindow(win))
+startTestSshServer({ port: 0, rootDir: remote }).then(value => {
+  server = value
+  ensureKnownHostsEntry(server.address().port)
+  require('../work/app/workbench-entry.js')
+}).catch(error => { console.error(error); finish(1) })

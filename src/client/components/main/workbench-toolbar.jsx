@@ -8,6 +8,7 @@ import './workbench.styl'
 
 export default auto(function WorkbenchToolbar ({ store }) {
   const [dialog, setDialog] = useState('')
+  const activeTab = store.tabs.find(tab => tab.id === store.activeTabId)
   const showSessions = (tab = 'bookmarks') => store.handleSidebarPanelTab(tab)
   const local = () => store.addTab()
   const newSession = () => store.onNewSsh()
@@ -38,8 +39,8 @@ export default auto(function WorkbenchToolbar ({ store }) {
     { label: 'Tunneling', icon: ApiOutlined, color: '#4c91c8', action: () => setDialog('tunnels') },
     { label: 'Transfers', icon: SwapOutlined, color: '#398c80', action: () => setDialog('transfers') },
     { label: 'Commands', icon: CodeOutlined, color: '#927cc3', action: () => store.toggleQuickCommandsPanel() },
-    { label: 'Monitor', icon: BarChartOutlined, color: '#378763', action: () => store.toggleInfoPanel(), disabled: !store.currentTab },
-    { label: 'Find', icon: SearchOutlined, color: '#738ba2', action: () => store.toggleTerminalSearch(), disabled: !store.currentTab },
+    { label: 'Monitor', icon: BarChartOutlined, color: '#378763', action: () => store.toggleInfoPanel(), disabled: !activeTab },
+    { label: 'Find', icon: SearchOutlined, color: '#738ba2', action: () => store.toggleTerminalSearch(), disabled: !activeTab },
     { label: 'Theme', icon: BulbOutlined, color: '#d3aa50', action: toggleTheme },
     { label: 'Settings', icon: SettingFilled, color: '#5286c5', action: () => store.openSetting() },
     { label: 'Help', icon: QuestionCircleFilled, color: '#2c85c4', action: () => store.openAbout() }

@@ -161,6 +161,9 @@ export default class FileListTable extends Component {
    * table header and individual file items.
    */
   getRenderProperties = () => {
+    if (this.props.docked) {
+      return [{ id: 'name', max: 98, min: 2, size: 74 }, { id: 'size', max: 98, min: 2, size: 26 }]
+    }
     if (window.store.isMobile) {
       return [{
         id: 'name',
@@ -359,7 +362,7 @@ export default class FileListTable extends Component {
 
   render () {
     const { fileList, height, type } = this.props
-    const containerHeight = height - 42 - 30 - 32 - 90
+    const containerHeight = Math.max(50, this.props.docked ? height - 112 : height - 42 - 30 - 32 - 90)
     const props = {
       ref: this.containerRef,
       className: 'sftp-table-content overscroll-y relative',

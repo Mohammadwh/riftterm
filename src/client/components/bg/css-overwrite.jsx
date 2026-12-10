@@ -149,6 +149,7 @@ async function createStyleForTab (tab, props) {
 async function createGlobalStyle (props) {
   const st = await createBackgroundStyle(props.terminalBackgroundImagePath)
   if (!st) {
+    if (window.et.workbenchDesktop) return '#container .session-batch-active .xterm-screen::before { background-image: none; }'
     // Default terminal bg = the electerm watermark (766 x 266 natural size).
     // Without an explicit size the image is just centered at 1:1, so on narrow
     // panes (mobile / thin split columns) it gets cropped on both sides.

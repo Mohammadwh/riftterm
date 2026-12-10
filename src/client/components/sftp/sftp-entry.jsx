@@ -4,7 +4,7 @@ import generate from '../../common/uid'
 import { ftpListTimeSortKey } from '../../common/file-modify-time-sort'
 import { createDirectoryView, adjacentFile } from './directory-view'
 import { historyKey, createLocationHistory } from './location-history'
-import { Spin } from 'antd'
+import { Button, Input, Spin, Tooltip } from 'antd'
 import { notification } from '../common/notification'
 import Modal from '../common/modal'
 import clone from '../../common/to-simple-obj'
@@ -33,7 +33,10 @@ import ListTable from './list-table-ui'
 import deepCopy from 'json-deep-copy'
 import isValidPath from '../../common/is-valid-path'
 import normalizeRemotePath from '../../common/normalize-remote-path'
-import { LoadingOutlined, ReloadOutlined } from '@ant-design/icons'
+import { LoadingOutlined, ReloadOutlined, ArrowUpOutlined, HomeOutlined, CloudUploadOutlined, CloudDownloadOutlined, FolderAddOutlined, EyeOutlined, EyeInvisibleOutlined } from '@ant-design/icons'
+import { chooseSaveDirectory } from '../../common/choose-save-folder'
+import { createTransferProps } from './transfer-common'
+import sanitizeFilename from '../../common/sanitize-filename'
 import * as owner from './owner-list'
 import AddressBar from './address-bar'
 import KeywordBar from './keyword-bar'
@@ -166,6 +169,7 @@ export default class Sftp extends Component {
   }
 
   isActive () {
+    if (this.props.docked) return this.props.active
     const { currentBatchTabId, pane, sshSftpSplitView } = this.props
     const { tab } = this.props
     const isFtp = tab.type === terminalFtpType
@@ -927,6 +931,76 @@ export default class Sftp extends Component {
     )
   }
 
+  uploadDockFiles = async (directory = false) => {
+    const target = this.state.remotePath
+    const connection = this.sftp
+    if (!target || !connection) return
+    try {
+      const paths = await window.api.openDialog({
+        title: directory ? 'Upload folders' : 'Upload files',
+        properties: [directory ? 'openDirectory' : 'openFile', 'multiSelections', 'showHiddenFiles']
+      })
+      if (!paths?.length || this.disposed || this.sftp !== connection) return
+      const files = await Promise.all(paths.map(path => getLocalFileInfo(path)))
+      if (this.disposed || this.sftp !== connection) return
+      this.queueDockTransfer(files, target, typeMap.remote)
+    } catch (error) {
+      notification.error({ message: error.message || String(error) })
+    }
+  }
+
+  queueDockTransfer = (files, target, typeTo) => {
+    this.addTransferList(files.filter(Boolean).map(file => ({
+      host: this.props.tab.host,
+      tabType: this.props.tab.type,
+      typeFrom: file.type,
+      typeTo,
+      fromPath: resolve(file.path, file.name),
+      toPath: resolve(target, sanitizeFilename(file.name)),
+      fromFile: file,
+      id: generate(),
+      ...createTransferProps(this.props)
+    })))
+  }
+
+  downloadDockFiles = async () => {
+    const connection = this.sftp
+    const files = this.getSelectedFiles().filter(file => file.type === typeMap.remote && !file.isParent && !file.isEmpty)
+    if (!connection || !files.length) return
+    try {
+      const target = await chooseSaveDirectory()
+      if (target && !this.disposed && this.sftp === connection) this.queueDockTransfer(files, target, typeMap.local)
+    } catch (error) {
+      notification.error({ message: error.message || String(error) })
+    }
+  }
+
+  renderDockTools = () => {
+    const ready = !!this.sftp && !!this.state.remotePath && !this.state.loadingSftp
+    const selected = this.getSelectedFiles().filter(file => file.type === typeMap.remote && !file.isParent && !file.isEmpty)
+    const tools = [
+      ['Parent folder', ArrowUpOutlined, () => this.goParent(typeMap.remote), !ready],
+      ['Home folder', HomeOutlined, () => this.gotoHome(typeMap.remote), !ready],
+      ['Refresh', ReloadOutlined, () => this.remoteList(), !this.terminalId || this.state.loadingSftp],
+      ['Upload files', CloudUploadOutlined, () => this.uploadDockFiles(), !ready],
+      ['Upload folders', FolderAddOutlined, () => this.uploadDockFiles(true), !ready],
+      ['Download selected', CloudDownloadOutlined, this.downloadDockFiles, !ready || !selected.length],
+      ['New folder', FolderAddOutlined, () => this.remoteDom?.newDirectory(), !ready],
+      ['Hidden files', this.state.remoteShowHiddenFile ? EyeOutlined : EyeInvisibleOutlined, () => this.toggleShowHiddenFile(typeMap.remote), !ready]
+    ]
+    return (
+      <div className='wb-sftp-tools'>
+        <div className='wb-sftp-toolrow'>
+          {tools.map(([title, Icon, onClick, disabled]) => (
+            <Tooltip key={title} title={title}><Button aria-label={title} title={title} type='text' size='small' disabled={disabled} onClick={onClick} icon={<Icon />} /></Tooltip>
+          ))}
+        </div>
+        <Input size='small' aria-label='Remote directory' placeholder='Remote path' value={this.state.remotePathTemp} disabled={!ready} onChange={event => this.onChange(event, 'remotePathTemp')} onPressEnter={event => this.onGoto(typeMap.remote, event)} />
+        {!ready && <div className='wb-sftp-note'>{this.state.loadingSftp ? 'Connecting to SFTP…' : 'Waiting for SSH / SFTP connection'}</div>}
+      </div>
+    )
+  }
+
   renderSection (type, style, width) {
     const {
       id
@@ -995,9 +1069,7 @@ export default class Sftp extends Component {
             {
               this.renderSftpPanelTitle(type, username, host)
             }
-            <AddressBar
-              {...addrProps}
-            />
+            {this.props.docked ? this.renderDockTools() : <AddressBar {...addrProps} />}
             <KeywordBar
               keyword={this.state[`${type}Keyword`]}
               type={type}
@@ -1028,6 +1100,9 @@ export default class Sftp extends Component {
       height, width
     } = this.props
     const shouldRenderRemote = this.shouldRenderRemote()
+    if (this.props.docked) {
+      return this.renderSection(typeMap.remote, { width, left: 0, top: 0, height }, width)
+    }
     if (!shouldRenderRemote) {
       return (
         this.renderSection(arr[0], {

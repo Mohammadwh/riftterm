@@ -31,7 +31,11 @@ args=()
 if command -v busctl >/dev/null && busctl --user --no-pager list 2>/dev/null | grep -q '^org.freedesktop.secrets '; then
   args+=(--password-store=gnome-libsecret)
 fi
-if [[ -n "${WAYLAND_DISPLAY:-}" ]]; then args+=(--disable-features=Vulkan); fi
+if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" && -n "${DISPLAY:-}" ]]; then
+  args+=(--ozone-platform=x11)
+elif [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
+  args+=(--disable-features=Vulkan)
+fi
 LAUNCHER
   printf 'exec %q %q "${args[@]}" "$@"\n' "$electron" "$root/work/app"
 } > "$bin"
@@ -44,7 +48,7 @@ Comment=Remote access workbench (development build)
 Exec="$bin"
 Icon=electerm-workbench
 Terminal=false
-Categories=Network;TerminalEmulator;
+Categories=System;TerminalEmulator;
 StartupNotify=true
 StartupWMClass=electerm-workbench
 DESKTOP

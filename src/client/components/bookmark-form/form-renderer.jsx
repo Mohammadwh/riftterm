@@ -3,7 +3,7 @@
  */
 import { sshFormValues, syncSavedSshIdentity } from '../../common/ssh-auth-fields.js'
 import React, { useEffect, useState, useRef } from 'react'
-import { Form, Tabs } from 'antd'
+import { Button, Form, Tabs } from 'antd'
 import message from '../common/message'
 import { renderFormItem } from './common/fields'
 import SubmitButtons from './common/submit-buttons'
@@ -337,12 +337,18 @@ export default function FormRenderer ({ config, props, onForm }) {
       name={formName}
     >
       {content}
-      <SubmitButtons
-        onSave={save}
-        onSaveAndCreateNew={saveAndCreateNew}
-        onConnect={connect}
-        onTestConnection={testConnection}
-      />
+      {props.workbenchDialog
+        ? (
+          <div className='wb-connection-actions'>
+            <Button onClick={testConnection} loading={testing}>Test connection</Button>
+            <span />
+            <Button onClick={save}>Save</Button>
+            <Button onClick={connect}>Connect only</Button>
+            <Button type='primary' htmlType='submit'>OK</Button>
+            <Button onClick={() => props.hide()}>Cancel</Button>
+          </div>
+          )
+        : <SubmitButtons onSave={save} onSaveAndCreateNew={saveAndCreateNew} onConnect={connect} onTestConnection={testConnection} />}
     </Form>
   )
 }

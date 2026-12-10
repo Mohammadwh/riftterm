@@ -69,6 +69,7 @@ export default () => {
     bookmarks: [],
     bookmarksMap: new Map(),
     sidebarPanelTab: 'bookmarks',
+    workbenchSessionDialog: false,
     workbenchAppearance: ls.getItem('workbench-appearance') === 'light' ? 'light' : 'dark',
     profiles: [],
     bookmarkGroups: getDefaultBookmarkGroups([]),

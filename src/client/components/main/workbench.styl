@@ -551,3 +551,115 @@
   margin-top 18px
   .mg60b
     margin-bottom 8px
+
+// Workbench SSH browser uses the actual SFTP session and the same transfer queue.
+.workbench-desktop
+  .wb-side-rail button:disabled
+    opacity .45
+    cursor default
+  .wb-remote-dock
+    flex 1
+    min-height 0
+    overflow hidden
+    flex-direction column
+  .wb-sftp-host
+    flex 1
+    min-height 0
+    overflow hidden
+  .wb-sftp-session
+    height 100%
+    width 100%
+    .sftp-wrap
+      width 100%
+    .sftp-panel
+      padding 3px
+      min-width 0
+    .sftp-panel-title
+      text-align left
+      font-size 11px
+      color var(--wb-muted)
+      background transparent
+      padding 3px 4px
+    .sftp-file-prop
+      font-size 11px
+      padding 0 3px
+    .sftp-header-item
+      font-size 11px
+    .sftp-item:hover .sftp-file-prop
+    .sftp-item.selected .sftp-file-prop
+      background var(--wb-hover)
+      color var(--wb-ink)
+    .sftp-table-content
+      overflow-x hidden
+  .wb-sftp-tools
+    padding 2px 3px 5px
+    .wb-sftp-toolrow
+      display flex
+      flex-wrap wrap
+      gap 1px
+      padding-bottom 4px
+      .ant-btn
+        padding 0 3px
+        color var(--wb-link)
+        &:disabled
+          opacity .4
+    .ant-input
+      font-size 11px
+    .wb-sftp-note
+      padding 4px
+      font-size 11px
+      color var(--wb-muted)
+
+.wb-session-dialog
+  .wb-protocol-title
+    color var(--text-dark)
+    font-size 12px
+    margin-bottom 8px
+  .wb-protocols
+    display grid
+    grid-template-columns repeat(auto-fit, minmax(65px, 1fr))
+    gap 4px
+    padding 8px
+    margin-bottom 12px
+    background var(--main-dark)
+    border 1px solid var(--border)
+    button
+      display flex
+      flex-direction column
+      align-items center
+      justify-content center
+      gap 6px
+      min-height 63px
+      border 1px solid transparent
+      border-radius 3px
+      color var(--text)
+      background transparent
+      cursor pointer
+      font-size 12px
+      .anticon
+        font-size 25px
+      &[aria-pressed=true]
+      &:hover:not(:disabled)
+        border-color var(--primary)
+        background var(--main-light)
+      &:disabled
+        opacity .4
+  .wb-connection-form
+    max-height 60vh
+    overflow auto
+    padding 0 4px
+  .wb-connection-actions
+    position sticky
+    bottom 0
+    z-index 5
+    display flex
+    flex-wrap wrap
+    gap 8px
+    padding 12px 0 6px
+    border-top 1px solid var(--border)
+    background var(--main)
+    > span
+      flex 1
+
+.workbench-desktop .electerm-logo-bg
+  background-image none

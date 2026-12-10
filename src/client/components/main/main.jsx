@@ -2,6 +2,7 @@ import { auto } from 'manate/react'
 import { lazy, Suspense, useEffect } from 'react'
 import WorkbenchToolbar from './workbench-toolbar'
 import WorkbenchSidebar from './workbench-sidebar'
+import WorkbenchSessionDialog from './workbench-session-dialog'
 import Layout from '../layout/layout'
 import FileInfoModal from '../sftp/file-info-modal'
 import FileCompareModal from '../sftp/file-compare-modal'
@@ -366,6 +367,7 @@ export default auto(function Index (props) {
         <FileInfoModal />
         <FileCompareModal />
         <SettingModal store={store} />
+        {window.et.workbenchDesktop && store.workbenchSessionDialog && <WorkbenchSessionDialog store={store} />}
         <MoveItemModal store={store} />
         <div
           id='outside-context'

@@ -40,6 +40,10 @@ export default Store => {
       settingTab: settingMap.bookmarks
     })
     store.setSettingItem(item)
+    if (window.et.workbenchDesktop && !store.showModal) {
+      store.workbenchSessionDialog = true
+      return
+    }
     store.openSettingModal()
     store.settingMobileView = 'content'
   }

@@ -59,6 +59,10 @@ export default Store => {
       settingTab: settingMap.bookmarks
     })
     store.setSettingItem(getInitItem([], settingMap.bookmarks))
+    if (window.et.workbenchDesktop && !window.et.openBookmarkWithAIMode) {
+      store.workbenchSessionDialog = true
+      return
+    }
     store.openSettingModal()
     // on mobile, jump straight to the new bookmark form instead of the menu
     store.settingMobileView = 'content'
