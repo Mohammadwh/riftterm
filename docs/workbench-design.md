@@ -23,3 +23,22 @@ Independent MIT-licensed derivative of Electerm v6.3.6. Workflow reference: http
 - [ ] Preserve upstream license and notices.
 
 Source changes are not a validated release. No backend authentication changes.
+
+## Workbench appearance and tools
+- Persistent Dark / Light appearance, Dark by default. UI theme is independent of terminal palette.
+- Tunneling dialog: saved definitions grouped by SSH bookmark and live forwards grouped by connected SSH session. Local, reverse, dynamic SOCKS5 and reverse SOCKS5 use Electerm SSH transport. Starting saved tunnels opens the selected SSH session; these are not independent background daemons.
+- MultiExec: review and send a command to explicitly selected connected terminals, not live keystroke mirroring.
+- Transfers: show the existing transfer queue and transfer history.
+- Tested: desktop geometry at 1860x916, visible saved session, home search, appearance toggle and stored preference, tunnel creation in a disposable bookmark, disconnected live tunnel state, tool dialogs. Upstream tunnel tests: 43 passed. Real user SSH endpoints were not contacted.
+- Remaining: independent tunnel-only transport, full SSH browser redesign, X11 status, native network services and full remote protocol acceptance tests.
+
+## Local development build
+Use Node 24 via mise. The npm lockfile uses the official registry, preserving versions and integrity hashes.
+
+```sh
+mise install node@24
+mise exec node@24 -- npm ci --registry=https://registry.npmjs.org
+bash scripts/install-workbench.sh
+```
+
+The launcher uses the unbundled Electron app under work/app and a separate Workbench profile. On Hyprland use `electerm-workbench --ozone-platform=x11` if native Wayland fails. The upstream Electerm updater is disabled for this derivative. Run the disposable-profile smoke test with the project Electron executable and scripts/smoke-workbench.cjs; the screenshot files are generated in work/.

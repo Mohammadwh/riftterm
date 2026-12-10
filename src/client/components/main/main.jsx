@@ -172,6 +172,7 @@ export default auto(function Index (props) {
   const cls = classnames({
     loaded: configLoaded,
     'workbench-desktop': !!window.et.workbenchDesktop,
+    'wb-dark': !!window.et.workbenchDesktop && store.workbenchAppearance === 'dark',
     'not-webapp': !window.et.isWebApp,
     // the frame is the system one (macOS traffic lights, Linux/Windows title
     // bar). Also true in Windows WCO mode, where the caption buttons are drawn

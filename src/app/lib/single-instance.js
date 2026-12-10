@@ -11,7 +11,9 @@ const globalState = require('./glob-state')
 
 // Get socket path based on platform
 function getSocketPath () {
-  const appName = app.getName()
+  const appName = app.getName() === 'electerm-workbench' && process.env.WORKBENCH_PROFILE
+    ? app.getName() + '-' + require('node:crypto').createHash('sha256').update(app.getPath('userData')).digest('hex').slice(0, 12)
+    : app.getName()
   if (process.platform === 'win32') {
     return `\\\\.\\pipe\\${appName}-instance-lock`
   }

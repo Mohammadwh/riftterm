@@ -7,7 +7,7 @@ const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'workbench-smoke-'))
 process.env.WORKBENCH_PROFILE = profile
 process.env.NODE_ENV = 'production'
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms))
-const timeout = setTimeout(() => { console.error('SMOKE_TIMEOUT'); app.exit(1) }, 30000)
+const timeout = setTimeout(() => { console.error('SMOKE_TIMEOUT'); app.exit(1) }, 50000)
 app.on('browser-window-created', (_event, win) => {
   win.webContents.once('did-finish-load', async () => {
     try {
@@ -54,6 +54,64 @@ app.on('browser-window-created', (_event, win) => {
       const searchVisible = await win.webContents.executeJavaScript("document.querySelector('.wb-recent').innerText.includes('Workbench test session')")
       console.log('HOME_SEARCH', searchVisible)
       if (!searchVisible) throw new Error('Home search did not return saved session')
+      const evaluate = js => win.webContents.executeJavaScript(js)
+      const waitFor = async (js, label) => {
+        for (let i = 0; i < 35; i++) {
+          if (await evaluate(js)) return
+          await pause(150)
+        }
+        throw new Error(label)
+      }
+      const dark = await evaluate(`(() => {
+        const node = document.querySelector(".wb-sidebar")
+        return document.querySelector(".wb-dark") && getComputedStyle(node).backgroundColor
+      })()`)
+      if (dark !== 'rgb(34, 36, 39)') throw new Error('Dark palette not applied: ' + dark)
+      await evaluate('document.querySelector(".workbench-toolbar button[title=Theme]").click()')
+      await waitFor('!document.querySelector(".wb-dark") && getComputedStyle(document.querySelector(".wb-sidebar")).backgroundColor === "rgb(255, 255, 255)"', 'Light palette not applied')
+      await evaluate('document.querySelector(".workbench-toolbar button[title=Theme]").click()')
+      await waitFor('!!document.querySelector(".wb-dark") && localStorage.getItem("workbench-appearance") === "dark"', 'Dark preference not saved')
+      console.log('THEME_SWITCH_OK')
+      const shotDark = await win.webContents.capturePage()
+      fs.writeFileSync(path.resolve(__dirname, '../work/workbench-dark.png'), shotDark.toPNG())
+      await evaluate('document.querySelector(".workbench-toolbar button[title=Tunneling]").click()')
+      await waitFor('document.body.innerText.includes("SSH tunnel manager") && document.body.innerText.includes("New tunnel")', 'Tunnel manager missing')
+      const clickText = text => evaluate(`(() => {
+        const button = [...document.querySelectorAll(".ant-modal button")].find(b => b.innerText.trim() === ${JSON.stringify(text)} && !b.disabled)
+        if (!button) return false
+        button.click()
+        return true
+      })()`)
+      if (!await clickText('New tunnel')) throw new Error('New tunnel action missing')
+      await waitFor('document.body.innerText.includes("Create SSH tunnel") && document.body.innerText.includes("Save tunnel")', 'Tunnel editor missing')
+      await evaluate(`(() => {
+        const el = [...document.querySelectorAll(".wb-tunnel-editor input")].find(i => i.id.endsWith("name") || i.id === "name")
+        if (el) {
+          const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set
+          setter.call(el, "UI smoke forward")
+          el.dispatchEvent(new Event("input", { bubbles: true }))
+        }
+      })()`)
+      if (!await clickText('Save tunnel')) throw new Error('Save tunnel action missing')
+      await waitFor('window.store.bookmarks.find(b => b.id === "workbench-smoke-fixture")?.sshTunnels?.length === 1', 'Saved tunnel was not persisted to bookmark state')
+      await waitFor('!!document.querySelector(".wb-tunnel-row")', 'Saved tunnel row missing')
+      console.log('TUNNEL_SAVE_OK')
+      const shotTunnel = await win.webContents.capturePage()
+      fs.writeFileSync(path.resolve(__dirname, '../work/workbench-tunnels.png'), shotTunnel.toPNG())
+      await evaluate('[...document.querySelectorAll(".ant-tabs-tab")].find(n => n.innerText.includes("Live connections"))?.click()')
+      await waitFor('document.body.innerText.includes("Connect to an SSH server before starting a live tunnel")', 'Disconnected state missing')
+      console.log('TUNNEL_LIVE_EMPTY_OK')
+      await evaluate('document.querySelector(".ant-modal-close")?.click()')
+      await pause(250)
+      await evaluate('document.querySelector(".workbench-toolbar button[title=MultiExec]").click()')
+      await waitFor('document.body.innerText.includes("MultiExec") && document.body.innerText.includes("Open a local terminal or connect to SSH first")', 'MultiExec empty state missing')
+      await evaluate('document.querySelector(".ant-modal-close")?.click()')
+      await pause(250)
+      await evaluate('document.querySelector(".workbench-toolbar button[title=Transfers]").click()')
+      await waitFor('document.body.innerText.includes("No active or recorded file transfers")', 'Transfer manager missing')
+      console.log('TOOLS_OK')
+      await evaluate('document.querySelector(".ant-modal-close")?.click()')
+      await pause(250)
       const shot = await win.webContents.capturePage()
       fs.writeFileSync(path.resolve(__dirname, '../work/workbench-smoke.png'), shot.toPNG())
       console.log('SMOKE_OK')
