@@ -97,7 +97,8 @@ export default auto(function WorkbenchSettings ({ store }) {
   const launch = (target, id) => {
     if (dirty || saving) { setError('Apply or cancel your changes before opening another settings window.'); return }
     store.workbenchSettingsOpen = false
-    if (target === settingMap.terminalThemes) {
+    if (target === settingMap.setting && id === settingPasswordsId) store.riftPasswordManagerOpen = true
+    else if (target === settingMap.terminalThemes) {
       store.handleChangeSettingTab(target)
       store.openSettingModal()
     } else if (target === settingMap.setting && id === 'setting-sync') store.openSettingSync()
@@ -289,7 +290,7 @@ export default auto(function WorkbenchSettings ({ store }) {
           {check('hideIP', 'Hide IP addresses in session titles')}
           {check('disableConnectionHistory', 'Disable connection history (clears existing history on Apply)')}
           {check('disableTransferHistory', 'Disable transfer history')}
-          {check('allowMultiInstance', 'Allow multiple instances (restart required)')}
+          <p>RiftTerm uses one process per vault profile to protect concurrent credential writes.</p>
           {field('language', 'Interface language', { options: (window.et.langs || []).map(({ id, name }) => ({ value: id, label: name })) })}
         </Group>
         <Group title='Advanced configuration'>

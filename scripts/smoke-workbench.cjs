@@ -7,9 +7,13 @@ const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'workbench-smoke-'))
 process.env.WORKBENCH_PROFILE = profile
 process.env.NODE_ENV = 'production'
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms))
-const timeout = setTimeout(() => { console.error('SMOKE_TIMEOUT'); app.exit(1) }, 50000)
+const timeout = setTimeout(() => { console.error('SMOKE_TIMEOUT'); app.exit(1) }, 180000)
 app.on('browser-window-created', (_event, win) => {
   win.webContents.once('did-finish-load', async () => {
+    if (win.webContents.getURL().endsWith('/vault/startup.html')) {
+      console.log('Complete the master password setup manually in the disposable test profile.')
+      return
+    }
     try {
       win.setMinimumSize(900, 550)
       win.setContentSize(1280, 800)

@@ -344,6 +344,7 @@ function initIpc () {
     decryptAsync,
     safeEncrypt: (str) => safeEncrypt(str),
     safeDecrypt: (str) => safeDecrypt(str),
+    ...(process.env.RIFTTERM_VAULT === '1' ? require('./rift-vault-ipc') : {}),
     dbAction,
     loadInitData,
     getScreenSize,

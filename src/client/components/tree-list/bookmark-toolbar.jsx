@@ -28,6 +28,10 @@ export default function BookmarkToolbar (props) {
   const beforeUpload = beforeBookmarkUpload
 
   const handleDownload = () => {
+    if (window.et.workbenchDesktop) {
+      window.store.riftTransferRequest = { kind: 'sessions', mode: 'export' }
+      return
+    }
     const txt = JSON.stringify({
       bookmarkGroups: copy(bookmarkGroups || []),
       bookmarks: copy(bookmarks || [])
@@ -41,6 +45,7 @@ export default function BookmarkToolbar (props) {
   const titleNew = `${e('new')} ${e('bookmarks')}`
   const titleEdit = `${e('new')} ${e('bookmarkCategory')}`
   const items = [
+    ...(window.et.workbenchDesktop ? [{ label: 'Import encrypted sessions…', icon: <ImportOutlined />, onClick: () => { window.store.riftTransferRequest = { kind: 'sessions', mode: 'import' } } }] : []),
     {
       label: titleNew,
       onClick: onNewBookmark,
@@ -57,7 +62,7 @@ export default function BookmarkToolbar (props) {
       icon: <EditOutlined />
     },
     {
-      label: e('import'),
+      label: window.et.workbenchDesktop ? 'Import legacy JSON sessions' : e('import'),
       onClick: () => {
         const fileInput = document.querySelector('.upload-bookmark-icon')
         if (fileInput) {

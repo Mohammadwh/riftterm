@@ -39,10 +39,10 @@ export default auto(function WorkbenchToolbar ({ store }) {
       { ...menuItem('configured', 'Use configured terminal colors', () => store.setWorkbenchTerminalStyle('configured')), icon: store.workbenchTerminalStyle === 'configured' ? <span>✓</span> : undefined },
       { ...menuItem('logcolors', 'Automatic log highlights (new sessions)', () => store.setWorkbenchLogColors(!store.workbenchLogColors)), icon: store.workbenchLogColors ? <span>✓</span> : undefined }
     ]],
-    ['Sessions', [menuItem('new', 'New remote session', newSession), menuItem('saved', 'Saved sessions', () => showSessions()), menuItem('history', 'Recent sessions', () => showSessions('history')), menuItem('ssh', 'Import SSH config', () => { store.showSshConfigModal = true })]],
+    ['Sessions', [menuItem('new', 'New remote session', newSession), menuItem('saved', 'Saved sessions', () => showSessions()), menuItem('history', 'Recent sessions', () => showSessions('history')), { type: 'divider' }, menuItem('importSessions', 'Import sessions…', () => { store.riftTransferRequest = { kind: 'sessions', mode: 'import' } }), menuItem('exportSessions', 'Export sessions…', () => { store.riftTransferRequest = { kind: 'sessions', mode: 'export' } }), menuItem('ssh', 'Import SSH config', () => { store.showSshConfigModal = true })]],
     ['View', [...splitItems.map(item => ({ ...item, onClick: () => store.setLayout(item.key) })), { type: 'divider' }, menuItem('dark', 'Dark appearance', () => store.setWorkbenchAppearance('dark')), menuItem('light', 'Light appearance', () => store.setWorkbenchAppearance('light'))]],
     ['Tools', [menuItem('tunnels', 'SSH tunnel manager', () => setDialog('tunnels')), menuItem('multiexec', 'MultiExec', () => setDialog('multi')), menuItem('transfers', 'File transfers', () => setDialog('transfers')), menuItem('commands', 'Quick commands', () => store.toggleQuickCommandsPanel()), { ...menuItem('monitor', monitorOn ? 'Hide resource monitor' : 'Show resource monitor', toggleMonitor), disabled: !monitorAvailable }, { ...menuItem('overview', 'Show / hide server overview', () => store.setWorkbenchServerInfo(!store.workbenchServerInfo)), disabled: !monitorAvailable }, { ...menuItem('details', 'Detailed server information', () => store.toggleInfoPanel()), disabled: !monitorAvailable }]],
-    ['Settings', [menuItem('settings', 'Configuration', () => store.openSetting()), menuItem('appearance', 'Switch light/dark appearance', toggleTheme), menuItem('theme', 'Terminal colors', () => store.openTerminalThemes())]],
+    ['Settings', [menuItem('settings', 'Configuration', () => store.openSetting()), menuItem('passwords', 'Password management…', () => { store.riftPasswordManagerOpen = true }), menuItem('appearance', 'Switch light/dark appearance', toggleTheme), menuItem('theme', 'Terminal colors', () => store.openTerminalThemes())]],
     ['Help', [menuItem('about', 'About RiftTerm', () => store.openAbout())]]
   ]
   const actions = [
@@ -50,7 +50,7 @@ export default auto(function WorkbenchToolbar ({ store }) {
     { label: 'Terminal', icon: CodeOutlined, color: '#536f87', action: local, disabled: !store.hasNodePty },
     { label: 'Sessions', icon: StarFilled, color: '#d8a31a', action: () => showSessions() },
     { label: 'History', icon: HistoryOutlined, color: '#327ac0', action: () => showSessions('history') },
-    { label: 'Import', icon: ImportOutlined, color: '#337bb5', action: () => { store.showSshConfigModal = true } },
+    { label: 'Import', icon: ImportOutlined, color: '#337bb5', action: () => { store.riftTransferRequest = { kind: 'sessions', mode: 'import' } } },
     { label: 'View', icon: DesktopOutlined, color: '#398c80', action: () => store.setLayout('c1') },
     { label: 'MultiExec', icon: ThunderboltOutlined, color: '#c6953c', action: () => setDialog('multi') },
     { label: 'Tunneling', icon: ApiOutlined, color: '#4c91c8', action: () => setDialog('tunnels') },

@@ -40,6 +40,16 @@ const isMaximized = () => {
 
 module.exports = {
   getStorageKey,
+  ...(process.env.RIFTTERM_VAULT === '1'
+    ? {
+        riftLocalEncrypt: (id, value) => {
+          try { return require('./rift-vault-instance').encrypt(value, 'localStorage:' + id) } catch { return null }
+        },
+        riftLocalDecrypt: (id, value) => {
+          try { return require('./rift-vault-instance').decrypt(value, 'localStorage:' + id) } catch { return null }
+        }
+      }
+    : {}),
   nodePtyCheck: () => {
     try {
       return !!require('node-pty')

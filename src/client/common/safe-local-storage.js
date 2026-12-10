@@ -102,6 +102,12 @@ export function setItemJSON (id, obj) {
 // Write without evicting terminal sessions. Callers with their own quota
 // policy can recover by discarding only their own entries.
 export function safeSetItemOnce (id, str) {
+  if (window.et.workbenchDesktop) {
+    const encrypted = window.pre.runSync('riftLocalEncrypt', id, str)
+    if (!encrypted) throw new Error('RiftTerm vault could not encrypt local data.')
+    window.localStorage.setItem(id, encrypted)
+    return
+  }
   window.localStorage.setItem(id, window.et.isWebApp ? str : encrypt(str))
 }
 
@@ -120,14 +126,27 @@ export function safeGetItem (id) {
   if (window.et.isWebApp) {
     return getItem(id)
   }
-  return decrypt(window.localStorage.getItem(id) || '')
+  const stored = window.localStorage.getItem(id) || ''
+  if (window.et.workbenchDesktop && stored) {
+    if (stored.startsWith('rift1:')) {
+      const plain = window.pre.runSync('riftLocalDecrypt', id, stored)
+      if (typeof plain !== 'string') throw new Error('RiftTerm vault could not decrypt local data.')
+      return plain
+    }
+    const plain = decrypt(stored)
+    if (stored.startsWith(ENC_PREFIX) && plain === stored) throw new Error('Legacy local data could not be decrypted.')
+    // Upgrade old cache values on first access, without introducing plaintext.
+    try { safeSetItemOnce(id, plain) } catch {}
+    return plain
+  }
+  return decrypt(stored)
 }
 
 export function safeGetItemJSON (id, defaultValue) {
   if (window.et.isWebApp) {
     return getItemJSON(id, defaultValue)
   }
-  const str = decrypt(window.localStorage.getItem(id) || '')
+  const str = safeGetItem(id)
   const r = parseJsonSafe(str)
   if (typeof r === 'string') {
     return defaultValue

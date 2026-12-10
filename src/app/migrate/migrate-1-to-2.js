@@ -56,7 +56,7 @@ async function migrate () {
   // normal read/write path will encrypt data on the next user-triggered write.
   const { appPath, defaultUserName } = require('../common/app-props')
   const { createDb: createSqlite } = require('../lib/sqlite')
-  const { importNedbRecord } = createSqlite(appPath, defaultUserName)
+  const { importNedbRecord } = process.env.RIFTTERM_VAULT === '1' ? require('../lib/db') : createSqlite(appPath, defaultUserName)
   const {
     checkDbUpgrade,
     doUpgrade

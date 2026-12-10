@@ -1,5 +1,5 @@
 const {
-  app
+  app, dialog
 } = require('electron')
 const { createWindow } = require('./create-window')
 const { waitForWindowPlacement } = require('./window-control')
@@ -20,6 +20,7 @@ const { setupCrashReporter, setupCommandLineSwitches } = require('./crash-report
 const { registerWidgetScheme, initWidgetProtocol } = require('../widgets/protocol')
 
 let conf = {}
+let vaultReady = false
 
 setupCrashReporter()
 // electerm-widget://<id>/ — the scheme a user widget's own UI is served from.
@@ -44,7 +45,9 @@ exports.createApp = async function () {
   }
   globalState.set('serverPort', opts?.serverPort)
 
-  const { allowMultiInstance = false } = await getUserConfigNoEnc()
+  const { allowMultiInstance: configuredMultiInstance = false } = await getUserConfigNoEnc()
+  const riftVault = process.env.RIFTTERM_VAULT === '1'
+  const allowMultiInstance = !riftVault && configuredMultiInstance
 
   // Setup deep link handlers (open-url for macOS, etc.)
   setupDeepLinkHandlers()
@@ -71,7 +74,7 @@ exports.createApp = async function () {
   app.on('second-instance', (event, commandLine) => {
     if (withoutMcpLaunchArgs(commandLine).length !== commandLine.length) return
     const newWindowFlag = commandLine.includes('--new-window')
-    if (newWindowFlag) {
+    if (newWindowFlag && !riftVault) {
       createWindow(conf)
       return
     }
@@ -98,14 +101,28 @@ exports.createApp = async function () {
   })
   configureMcpLaunch(allowMultiInstance)
   app.whenReady().then(async () => {
-    conf = await getDbConfig()
-    initWidgetProtocol()
-    createWindow(conf)
+    const preventStartupExit = () => {}
+    if (riftVault) app.on('window-all-closed', preventStartupExit)
+    try {
+      if (riftVault) {
+        const unlocked = await require('./rift-vault-window').unlockAtStartup(require('./db'))
+        if (!unlocked) { app.quit(); return }
+        vaultReady = true
+      }
+      conf = await getDbConfig()
+      initWidgetProtocol()
+      await createWindow(conf)
+    } catch (error) {
+      dialog.showErrorBox('RiftTerm startup', error.message || 'Could not open the profile.')
+      app.exit(1)
+    } finally {
+      if (riftVault) app.removeListener('window-all-closed', preventStartupExit)
+    }
   })
   app.on('activate', () => {
     // On macOS it's common to re-create a window in the app when the
     // dock icon is clicked and there are no other windows open.
-    if (globalState.get('win') === null) {
+    if ((!riftVault || vaultReady) && globalState.get('win') === null) {
       app.once('ready', () => createWindow(conf))
     }
   })

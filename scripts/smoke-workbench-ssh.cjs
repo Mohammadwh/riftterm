@@ -43,6 +43,10 @@ const timer = setTimeout(() => { console.error('SSH_SMOKE_TIMEOUT'); finish(1) }
 
 function registerWindow (win) {
   win.webContents.once('did-finish-load', async () => {
+    if (win.webContents.getURL().endsWith('/vault/startup.html')) {
+      console.log('Complete the master password setup manually in the disposable test profile.')
+      return
+    }
     const evaluate = js => win.webContents.executeJavaScript(js)
     const waitFor = async (js, label, timeout = 12000) => {
       const deadline = Date.now() + timeout

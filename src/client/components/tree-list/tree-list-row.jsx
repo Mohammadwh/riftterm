@@ -1,6 +1,6 @@
 import { memo } from 'react'
 import { Dropdown, Modal } from 'antd'
-import { PlayCircleOutlined, EditOutlined, CopyOutlined, FolderAddOutlined, FolderOpenOutlined, DeleteOutlined, SwapOutlined, PlusOutlined } from '@ant-design/icons'
+import { PlayCircleOutlined, EditOutlined, CopyOutlined, FolderAddOutlined, FolderOpenOutlined, DeleteOutlined, SwapOutlined, PlusOutlined, ImportOutlined, ExportOutlined } from '@ant-design/icons'
 import { defaultBookmarkGroupId } from '../../common/constants'
 import TreeExpander from './tree-expander'
 import TreeListItem from './tree-list-item'
@@ -107,6 +107,8 @@ function TreeListRow (props) {
         menuAction('new', 'New session here', <PlusOutlined />, () => { window.store.currentBookmarkGroupId = item.id; window.store.onNewSsh() }),
         menuAction('folder', 'New folder', <FolderAddOutlined />, event => addSubCat(event, item)),
         menuAction('openAll', 'Open all sessions', <FolderOpenOutlined />, () => openAll(item)),
+        menuAction('import', 'Import sessions into this folder…', <ImportOutlined />, () => { window.store.riftTransferRequest = { kind: 'sessions', mode: 'import', folderId: item.id } }),
+        menuAction('export', 'Export sessions from this folder…', <ExportOutlined />, () => { window.store.riftTransferRequest = { kind: 'sessions', mode: 'export', folderId: item.id } }),
         { type: 'divider' },
         menuAction('rename', 'Edit folder', <EditOutlined />, event => editItem(event, item, true), { disabled: isDefault }),
         menuAction('move', 'Move folder…', <SwapOutlined />, event => openMoveModal(event, item, true), { disabled: isDefault }),
@@ -117,6 +119,7 @@ function TreeListRow (props) {
         menuAction('edit', 'Edit session', <EditOutlined />, event => editItem(event, item, false)),
         menuAction('duplicate', 'Duplicate session', <CopyOutlined />, event => duplicateItem(event, item)),
         menuAction('move', 'Move to folder…', <SwapOutlined />, event => openMoveModal(event, item, false)),
+        menuAction('export', 'Export session…', <ExportOutlined />, () => { window.store.riftTransferRequest = { kind: 'sessions', mode: 'export', ids: [item.id] } }),
         { type: 'divider' },
         menuAction('delete', 'Delete session', <DeleteOutlined />, confirmDelete, { danger: true })
       ]

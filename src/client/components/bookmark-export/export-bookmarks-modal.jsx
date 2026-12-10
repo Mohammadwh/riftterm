@@ -81,6 +81,11 @@ export default function ExportBookmarksModal ({ request }) {
     if (!ids.length) {
       return
     }
+    if (window.et.workbenchDesktop) {
+      store.riftTransferRequest = { kind: 'sessions', mode: 'export', ids }
+      close()
+      return
+    }
     const payload = buildBookmarkExportPayload(
       store.bookmarks,
       store.bookmarkGroups,

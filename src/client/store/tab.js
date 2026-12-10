@@ -634,6 +634,15 @@ export default Store => {
   }
 
   Store.prototype.updateHistory = function (tab) {
+    if (window.et.workbenchDesktop) {
+      const strip = item => {
+        const rest = { ...item }
+        for (const key of ['password', 'passwordEncrypted', 'passphrase', 'privateKey', 'interactiveValues']) delete rest[key]
+        if (Array.isArray(rest.connectionHoppings)) rest.connectionHoppings = rest.connectionHoppings.map(strip)
+        return rest
+      }
+      tab = strip(tab)
+    }
     if (
       !tab.type &&
       !tab.host

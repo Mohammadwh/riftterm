@@ -20,6 +20,7 @@ import { confirmUnencryptedTransfer } from '../components/setting-sync/transfer-
 import { fixBookmarks } from '../common/db-fix'
 import { collectUncategorizedBookmarks } from '../common/bookmark-uncategorized'
 import dayjs from 'dayjs'
+import message from '../components/common/message'
 import parseJsonSafe from '../common/parse-json-safe'
 import { runImportTask } from '../common/import-task'
 import { encodeSyncData, decryptSyncData, isJSONArray } from '../common/sync-data-codec'
@@ -492,6 +493,10 @@ export default (Store) => {
     if (!gistId && type !== syncTypes.custom && type !== syncTypes.cloud && type !== syncTypes.webdav) {
       return false
     }
+    if (window.et.workbenchDesktop && !pass) {
+      if (!automatic) message.warning('RiftTerm requires an encryption password for synchronization.')
+      return false
+    }
     if (!automatic && !pass) {
       const confirmed = await confirmUnencryptedTransfer({ type })
       if (!confirmed || !equal(options, getUploadOptions(store, type))) return false
@@ -753,6 +758,10 @@ export default (Store) => {
   }, 1000)
 
   Store.prototype.handleExportAllData = async function () {
+    if (window.et.workbenchDesktop) {
+      message.warning('Use Sessions → Export sessions or Password management → Export passwords for encrypted backups.')
+      return false
+    }
     if (!await confirmUnencryptedTransfer({ exporting: true })) return false
     const { store } = window
     const objs = {}

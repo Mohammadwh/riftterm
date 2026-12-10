@@ -2,7 +2,9 @@
  * terminal interactive UI - renders a single interactive event modal
  */
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import './rift-login.styl'
 import { Form, Button, Checkbox } from 'antd'
 import { getBookmarkPasswordRequest } from '../../common/bookmark-password.js'
 import Modal from '../common/modal'
@@ -19,6 +21,18 @@ export default function TermInteractiveUI ({
   const [form] = Form.useForm()
   const [savePassword, setSavePassword] = useState(false)
   const bookmark = getBookmarkPasswordRequest(opts.options.bookmarkPasswordRequest)
+
+  const inlinePassword = !!window.et.workbenchDesktop && !!opts.options.riftAccountPassword &&
+    opts.options.prompts?.length === 1 && !opts.options.prompts[0].echo && !!opts.tabId
+  const [password, setPassword] = useState('')
+  const [host, setHost] = useState(null)
+  const inputRef = useRef(null)
+  useEffect(() => {
+    if (!inlinePassword) return
+    window.store.changeActiveTabId(opts.tabId)
+    setHost(document.querySelector('.session-' + CSS.escape(opts.tabId)))
+  }, [inlinePassword, opts.tabId])
+  useEffect(() => { if (host) inputRef.current?.focus() }, [host])
 
   function onCancel () {
     onSend({
@@ -45,7 +59,7 @@ export default function TermInteractiveUI ({
     onClose()
   }
   function onFinish (res) {
-    if (savePassword && bookmark && res.item0) {
+    if (bookmark && (bookmark.afterLogin || savePassword) && res.item0) {
       const login = { username: opts.options.bookmarkUsername, password: res.item0 }
       if (opts.options.discoverSshKeysWithPassword) login.discoverSshKeysWithPassword = true
       bookmark.answers.set(opts.id, login)
@@ -111,8 +125,22 @@ export default function TermInteractiveUI ({
       </div>
     )
   }
+  if (inlinePassword && host) {
+    return createPortal(
+      <div className='rift-terminal-login' role='region' aria-label='SSH password prompt' onClick={event => event.stopPropagation()}>
+        <form autoComplete='off' onSubmit={event => { event.preventDefault(); event.stopPropagation(); if (password) { onFinish({ item0: password }); setPassword('') } }} onKeyDown={event => { event.stopPropagation(); if (event.key === 'Escape') { setPassword(''); onCancel() } }}>
+          <div className='rift-login-status'>SSH authentication required</div>
+          <label htmlFor='rift-ssh-password'>{opts.options.name || 'SSH password'}:</label>
+          <input ref={inputRef} id='rift-ssh-password' aria-label='SSH password' type='password' autoComplete='off' spellCheck={false} value={password} maxLength={1024} onChange={event => setPassword(event.target.value)} />
+          <div className='rift-login-actions'><button type='submit' disabled={!password}>Connect</button><button type='button' onClick={() => { setPassword(''); onCancel() }}>Cancel</button></div>
+          <small>Your input is hidden and is not written to the terminal log.</small>
+        </form>
+      </div>, host
+    )
+  }
   const props = {
     maskClosable: false,
+    className: bookmark?.afterLogin ? 'rift-ssh-login' : undefined,
     okText: e('submit'),
     onCancel,
     onOk,
@@ -137,7 +165,7 @@ export default function TermInteractiveUI ({
               {
                 opts.options.prompts.map(renderFormItem)
               }
-              {bookmark && (
+              {bookmark && !bookmark.afterLogin && (
                 <FormItem>
                   <Checkbox checked={savePassword} onChange={event => setSavePassword(event.target.checked)}>
                     {bookmark.username
@@ -147,6 +175,7 @@ export default function TermInteractiveUI ({
                   </Checkbox>
                 </FormItem>
               )}
+              {bookmark?.afterLogin && <p className='text-dark'>The password is used for this login. After successful authentication, you can choose whether to save it.</p>}
               <FormItem>
                 <Button
                   type='primary'

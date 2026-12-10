@@ -1,0 +1,5 @@
+const { resolve } = require('node:path')
+const { appPath, defaultUserName } = require('../common/app-props')
+const { RiftVault } = require('./rift-vault')
+const profile = resolve(process.env.DATA_PATH || resolve(appPath, 'electerm'), 'users', defaultUserName)
+module.exports = new RiftVault(resolve(profile, 'riftterm-master-key.json'))

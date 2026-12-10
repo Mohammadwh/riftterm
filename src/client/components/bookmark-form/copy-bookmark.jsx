@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { Dropdown } from 'antd'
 import { CopyOutlined, ShareAltOutlined } from '@ant-design/icons'
 import { copy } from '../../common/clipboard'
+import { withoutCredentials } from '../../common/rift-backup'
 import { stringifyQuickConnect } from '../../common/quick-connect-string'
 
 const e = window.translate
@@ -42,7 +43,8 @@ export default function CopyBookmark ({ getValues, className }) {
   const [items, setItems] = useState([])
 
   const getStrings = () => {
-    const values = getValues() || {}
+    const raw = getValues() || {}
+    const values = window.et.workbenchDesktop ? withoutCredentials(raw) : raw
     return {
       sftp: sftpLink(values),
       quickConnect: stringifyQuickConnect(values),

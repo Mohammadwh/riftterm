@@ -18,7 +18,7 @@ const DATA_ENC_ID = 'userConfig'
 // Prefix added to stored strings to mark them as encrypted
 const ENC_PREFIX = 'enc:'
 
-function createDb (appPath, defaultUserName, { enc, dec } = {}) {
+function createDb (appPath, defaultUserName, { enc, dec, vaultMode = false, legacyDecrypt } = {}) {
   const appDataPath = process.env.DATA_PATH || resolve(appPath, 'electerm')
 
   if (!fs.existsSync(appDataPath)) {
@@ -37,6 +37,13 @@ function createDb (appPath, defaultUserName, { enc, dec } = {}) {
   // Create two database instances
   const mainDb = new DatabaseSync(mainDbPath)
   const dataDb = new DatabaseSync(dataDbPath)
+  if (vaultMode) {
+    for (const [db, file] of [[mainDb, mainDbPath], [dataDb, dataDbPath]]) {
+      fs.chmodSync(file, 0o600)
+      db.exec('PRAGMA secure_delete=ON')
+    }
+    fs.chmodSync(dbFolder, 0o700)
+  }
 
   const tables = [
     'bookmarks',
@@ -76,9 +83,9 @@ function createDb (appPath, defaultUserName, { enc, dec } = {}) {
    * Encrypt a plain JSON string for storage.
    * Returns the original string when encryption is not configured.
    */
-  function encryptData (jsonStr) {
+  function encryptData (jsonStr, dbName, id) {
     if (!enc) return jsonStr
-    return ENC_PREFIX + enc(jsonStr)
+    return ENC_PREFIX + enc(jsonStr, JSON.stringify([dbName, id]))
   }
 
   /**
@@ -86,13 +93,15 @@ function createDb (appPath, defaultUserName, { enc, dec } = {}) {
    * Returns the original string when decryption is not configured or the
    * value was stored without encryption.
    */
-  function decryptData (stored) {
+  function decryptData (stored, dbName, id) {
+    if (vaultMode && (!stored || !stored.startsWith('enc:rift1:'))) throw new Error('Unprotected RiftTerm database record.')
     if (!dec || !stored) return stored
     if (!stored.startsWith(ENC_PREFIX)) return stored
-    return dec(stored.slice(ENC_PREFIX.length))
+    return dec(stored.slice(ENC_PREFIX.length), JSON.stringify([dbName, id]))
   }
 
   function shouldEncForRow (dbName, id) {
+    if (vaultMode) return !(dbName === 'data' && id === 'userConfigNoEncrypt')
     if (dbName === 'data') return id === DATA_ENC_ID
     return ENC_TABLES.has(dbName)
   }
@@ -100,11 +109,12 @@ function createDb (appPath, defaultUserName, { enc, dec } = {}) {
   function toDoc (row, dbName) {
     if (!row) return null
     const shouldDec = dec && shouldEncForRow(dbName, row._id)
-    const raw = shouldDec ? decryptData(row.data) : row.data
+    const raw = shouldDec ? decryptData(row.data, dbName, row._id) : row.data
     let r = {}
     try {
       r = JSON.parse(raw || '{}')
     } catch (e) {
+      if (vaultMode) throw new Error('Invalid RiftTerm database record.')
       console.error(`Error parsing JSON for row ${row._id}:`, e.message)
     }
     return {
@@ -121,7 +131,7 @@ function createDb (appPath, defaultUserName, { enc, dec } = {}) {
     const jsonStr = JSON.stringify(copy)
     return {
       _id,
-      data: enc && shouldEncForRow(dbName, _id) ? encryptData(jsonStr) : jsonStr
+      data: enc && shouldEncForRow(dbName, _id) ? encryptData(jsonStr, dbName, _id) : jsonStr
     }
   }
 
@@ -136,9 +146,60 @@ function createDb (appPath, defaultUserName, { enc, dec } = {}) {
     // The adapters use the same ciphertext format. Keep the original payload
     // when upgrading an encrypted NeDB row, including AI keys and userConfig.
     if (shouldEncForRow(dbName, id) && typeof doc._encdata === 'string' && doc._encdata.startsWith(ENC_PREFIX)) {
-      insertRow(dbName, { _id: id, data: doc._encdata })
+      insertRow(dbName, { _id: id, data: vaultMode ? encryptData(decodeLegacy(doc._encdata), dbName, id) : doc._encdata })
     } else {
       insertRow(dbName, toRow(doc, dbName))
+    }
+  }
+
+  function decodeLegacy (stored) {
+    const raw = stored.startsWith(ENC_PREFIX) ? stored.slice(ENC_PREFIX.length) : stored
+    const text = raw.startsWith('v2:safe:') ? legacyDecrypt(raw) : raw
+    let value
+    try { value = JSON.parse(text) } catch { throw new Error('A legacy record could not be decrypted. The original data was not overwritten; unlock the OS keyring and try again.') }
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid legacy database record.')
+    return JSON.stringify(value)
+  }
+
+  function hasRiftEncryptedRows () {
+    return tables.some(table => getDatabase(table).prepare('SELECT 1 FROM "' + table + '" WHERE data LIKE ? LIMIT 1').get('enc:rift1:%'))
+  }
+
+  async function migrateRiftVault () {
+    if (!vaultMode) throw new Error('RiftTerm vault is not enabled.')
+    // The master envelope is persisted before migration. Each database
+    // transaction is resumable: authenticated rows are checked, not rewritten.
+    // Preflight both databases before changing either.
+    for (const table of tables) {
+      for (const row of getDatabase(table).prepare('SELECT * FROM "' + table + '"').iterate()) {
+        if (!shouldEncForRow(table, row._id)) continue
+        if (row.data.startsWith('enc:rift1:')) JSON.parse(decryptData(row.data, table, row._id))
+        else decodeLegacy(row.data)
+      }
+    }
+    for (const db of [mainDb, dataDb]) {
+      let changed = false
+      db.exec('BEGIN IMMEDIATE')
+      try {
+        for (const table of tables.filter(table => getDatabase(table) === db)) {
+          const rows = db.prepare('SELECT * FROM "' + table + '"').all()
+          for (const row of rows) {
+            if (!shouldEncForRow(table, row._id) || row.data.startsWith('enc:rift1:')) continue
+            const encrypted = encryptData(decodeLegacy(row.data), table, row._id)
+            db.prepare('UPDATE "' + table + '" SET data=? WHERE _id=?').run(encrypted, row._id)
+            changed = true
+          }
+        }
+        db.exec('COMMIT')
+      } catch (err) {
+        db.exec('ROLLBACK')
+        throw err
+      }
+      if (changed) {
+        db.exec('PRAGMA wal_checkpoint(TRUNCATE)')
+        db.exec('VACUUM')
+        db.exec('PRAGMA wal_checkpoint(TRUNCATE)')
+      }
     }
   }
 
@@ -208,6 +269,8 @@ function createDb (appPath, defaultUserName, { enc, dec } = {}) {
   return {
     dbAction,
     importNedbRecord,
+    hasRiftEncryptedRows,
+    migrateRiftVault,
     tables
   }
 }

@@ -60,7 +60,15 @@ export default auto(function TabSettings (props) {
   } else if (sid === settingShortcutsId) {
     elem = <Shortcuts shortcuts={store.config.shortcuts} />
   } else if (sid === settingPasswordsId) {
-    elem = <SettingPasswords bookmarks={store.bookmarks} editItem={store.editItem} />
+    elem = window.et.workbenchDesktop
+      ? (
+        <div className='preferences'>
+          <h3>Encrypted password management</h3>
+          <p>Verify your master password before managing or exporting saved credentials.</p>
+          <button type='button' className='rift-config-tool' onClick={() => { store.riftPasswordManagerOpen = true }}>Open password management</button>
+        </div>
+        )
+      : <SettingPasswords bookmarks={store.bookmarks} editItem={store.editItem} />
   } else {
     elem = (
       <SettingsPage key={sid} terminal={sid === settingTerminalId} config={store.config} store={store} />

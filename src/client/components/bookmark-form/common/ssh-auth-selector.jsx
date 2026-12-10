@@ -178,6 +178,13 @@ export default function renderAuth (props) {
     profileFilter = (d) => d
   } = props
   if (authType === 'password') {
+    if (window.et.workbenchDesktop) {
+      return (
+        <FormItem {...formItemLayout} label={e('password')} name={formItemName} rules={[{ max: 1024, message: '1024 chars max' }]} extra='Optional — leave empty to enter the password when connecting.'>
+          <Password visibilityToggle={false} placeholder='Ask at connection time' autoComplete='off' />
+        </FormItem>
+      )
+    }
     const opts = {
       options: uniqBy(
         store.bookmarks

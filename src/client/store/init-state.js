@@ -72,6 +72,8 @@ export default () => {
     sidebarPanelTab: 'bookmarks',
     workbenchSessionDialog: false,
     workbenchSettingsOpen: false,
+    riftPasswordManagerOpen: false,
+    riftTransferRequest: null,
     workbenchPreferences: normalizeRiftPreferences(ls.getItemJSON('riftterm-preferences', {})),
     workbenchServerInfo: ls.getItem('riftterm-server-overview') !== 'false',
     workbenchLogColors: ls.getItem('riftterm-log-colors') !== 'false',

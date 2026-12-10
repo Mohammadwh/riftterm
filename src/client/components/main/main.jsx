@@ -4,6 +4,7 @@ import WorkbenchToolbar from './workbench-toolbar'
 import WorkbenchSidebar from './workbench-sidebar'
 import WorkbenchSessionDialog from './workbench-session-dialog'
 import WorkbenchSettings from './workbench-settings'
+import RiftPasswordManager, { RiftPasswordOffer, RiftBackupDialog } from './rift-passwords'
 import Layout from '../layout/layout'
 import FileInfoModal from '../sftp/file-info-modal'
 import FileCompareModal from '../sftp/file-compare-modal'
@@ -369,6 +370,9 @@ export default auto(function Index (props) {
         <FileCompareModal />
         <SettingModal store={store} />
         {window.et.workbenchDesktop && store.workbenchSettingsOpen && <WorkbenchSettings store={store} />}
+        {window.et.workbenchDesktop && <RiftPasswordOffer />}
+        {window.et.workbenchDesktop && store.riftPasswordManagerOpen && <RiftPasswordManager store={store} />}
+        {window.et.workbenchDesktop && store.riftTransferRequest && <RiftBackupDialog store={store} request={store.riftTransferRequest} key={store.riftTransferRequest.kind + ':' + store.riftTransferRequest.mode} />}
         {window.et.workbenchDesktop && store.workbenchSessionDialog && <WorkbenchSessionDialog store={store} />}
         <MoveItemModal store={store} />
         <div

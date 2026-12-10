@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { auto } from 'manate/react'
-import { StarFilled, HistoryOutlined, PlusOutlined, DownOutlined, UpOutlined, SettingOutlined, CodeOutlined, ImportOutlined, FolderOpenOutlined } from '@ant-design/icons'
+import { StarFilled, HistoryOutlined, PlusOutlined, DownOutlined, UpOutlined, SettingOutlined, CodeOutlined, ImportOutlined, ExportOutlined, FolderOpenOutlined } from '@ant-design/icons'
 import BookmarkSelect from '../sidebar/bookmark-select'
 import HistoryPanel from '../sidebar/history'
 import QuickConnect from '../tabs/quick-connect'
@@ -70,7 +70,8 @@ export default auto(function WorkbenchSidebar ({ store }) {
             <div className='wb-dock-actions'>
               <button type='button' title='Expand all folders' onClick={() => store.expandBookmarks()}><DownOutlined /></button>
               <button type='button' title='Collapse all folders' onClick={() => store.collapseBookmarks()}><UpOutlined /></button>
-              <button type='button' title='Import SSH configuration' onClick={() => { store.showSshConfigModal = true }}><ImportOutlined /></button>
+              <button type='button' title='Import sessions' onClick={() => { store.riftTransferRequest = { kind: 'sessions', mode: 'import' } }}><ImportOutlined /></button>
+              <button type='button' title='Export sessions' onClick={() => { store.riftTransferRequest = { kind: 'sessions', mode: 'export' } }}><ExportOutlined /></button>
               <span>{store.bookmarks.length} saved</span>
             </div>
           )}
