@@ -26,7 +26,7 @@ export default auto(function WorkbenchToolbar ({ store }) {
     ['View', [...splitItems.map(item => ({ ...item, onClick: () => store.setLayout(item.key) })), { type: 'divider' }, menuItem('dark', 'Dark appearance', () => store.setWorkbenchAppearance('dark')), menuItem('light', 'Light appearance', () => store.setWorkbenchAppearance('light'))]],
     ['Tools', [menuItem('tunnels', 'SSH tunnel manager', () => setDialog('tunnels')), menuItem('multiexec', 'MultiExec', () => setDialog('multi')), menuItem('transfers', 'File transfers', () => setDialog('transfers')), menuItem('commands', 'Quick commands', () => store.toggleQuickCommandsPanel()), menuItem('monitor', 'Remote system information', () => store.toggleInfoPanel())]],
     ['Settings', [menuItem('settings', 'Configuration', () => store.openSetting()), menuItem('appearance', 'Switch light/dark appearance', toggleTheme), menuItem('theme', 'Terminal colors', () => store.openTerminalThemes())]],
-    ['Help', [menuItem('about', 'About Workbench', () => store.openAbout())]]
+    ['Help', [menuItem('about', 'About RiftTerm', () => store.openAbout())]]
   ]
   const actions = [
     { label: 'Session', icon: PlusCircleFilled, color: '#269452', action: newSession },
@@ -63,7 +63,7 @@ export default auto(function WorkbenchToolbar ({ store }) {
           </Dropdown>
           <div className='wb-ribbon-divider' />
           {actions.slice(6).map(renderAction)}
-          <span className='workbench-wordmark'>WORKBENCH</span>
+          <span className='workbench-wordmark'><img src='images/riftterm.png' alt='' /> RIFTTERM</span>
         </nav>
       </header>
       {dialog === 'tunnels' && <WorkbenchTunnels store={store} open onClose={() => setDialog('')} />}

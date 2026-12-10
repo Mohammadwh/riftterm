@@ -56,7 +56,7 @@ exports.createWindow = async function (userConfig) {
     fullscreenable: true,
     minWidth: minWindowWidth,
     minHeight: minWindowHeight,
-    title: packInfo.name,
+    title: packInfo.productName || packInfo.name,
     backgroundColor: windowBackground,
     // frame / transparent / titleBarStyle / titleBarOverlay, per platform
     ...getTitleBarOptions(useSystemTitleBar, isWin),

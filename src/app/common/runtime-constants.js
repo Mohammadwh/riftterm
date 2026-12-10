@@ -14,12 +14,14 @@ const isArm = arch.includes('arm')
 
 const { NODE_ENV, NODE_TEST } = process.env
 const isDev = NODE_ENV === 'development'
+const packInfo = require(isDev ? '../../../package.json' : '../package.json')
+const isRiftTerm = packInfo.productName === 'RiftTerm'
 const iconPath = resolve(
   __dirname,
   (
     isDev
       ? '../../../node_modules/@electerm/electerm-resource/res/imgs/electerm-round-128x128.png'
-      : '../assets/images/electerm-round-128x128.png'
+      : isRiftTerm ? '../assets/images/riftterm.png' : '../assets/images/electerm-round-128x128.png'
   )
 )
 const trayIconPath = resolve(
@@ -27,7 +29,7 @@ const trayIconPath = resolve(
   (
     isDev
       ? '../../../node_modules/@electerm/electerm-resource/tray-icons/electerm-tray.png'
-      : '../assets/images/electerm-tray.png'
+      : isRiftTerm ? '../assets/images/riftterm.png' : '../assets/images/electerm-tray.png'
   )
 )
 const extIconPath = isDev
@@ -52,5 +54,5 @@ module.exports = {
   defaultLang: 'en_us',
   tempDir: require('os').tmpdir(),
   homeOrTmp: os.homedir() || os.tmpdir(),
-  packInfo: require(isDev ? '../../../package.json' : '../package.json')
+  packInfo
 }

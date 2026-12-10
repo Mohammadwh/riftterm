@@ -387,7 +387,7 @@ function initIpc () {
     abortAIRequest,
     setTitle: (title) => {
       const win = globalState.get('win')
-      win && win.setTitle(packInfo.name + ' - ' + title)
+      win && win.setTitle((packInfo.productName || packInfo.name) + ' - ' + title)
     },
     setBackgroundColor: (color = '#33333300') => {
       const win = globalState.get('win')

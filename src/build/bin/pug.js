@@ -32,7 +32,7 @@ const defaultAIPreset = {
 
 const data = {
   version: pack.version,
-  siteName: 'Electerm Workbench',
+  siteName: 'RiftTerm',
   disableUpgradeCheck: true,
   workbenchDesktop: true,
   isDev: false,

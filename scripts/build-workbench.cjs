@@ -20,7 +20,7 @@ run(path.join(modules, 'vite/bin/vite.js'), ['build', '--config', './conf.js'], 
 run(path.join(root, 'src/build/bin/copy.js'), [])
 run(path.join(root, 'src/build/bin/pug.js'), [])
 fs.cpSync(path.join(root, 'src/app'), target, { recursive: true })
-const manifest = { ...pkg, name: 'electerm-workbench', productName: 'Electerm Workbench', main: 'workbench-entry.js' }
+const manifest = { ...pkg, name: 'electerm-workbench', productName: 'RiftTerm', main: 'workbench-entry.js' }
 delete manifest.scripts
 delete manifest.devDependencies
 fs.writeFileSync(path.join(target, 'package.json'), JSON.stringify(manifest, null, 2) + '\n')
@@ -34,6 +34,7 @@ try {
 const images = path.join(assets, 'images')
 fs.mkdirSync(images, { recursive: true })
 fs.cpSync(path.join(modules, '@electerm/electerm-resource/res/imgs'), images, { recursive: true })
+fs.copyFileSync(path.join(root, 'src/brand/riftterm.png'), path.join(images, 'riftterm.png'))
 const tray = path.join(images, 'electerm-tray.png')
 if (!fs.existsSync(tray)) fs.copyFileSync(path.join(images, 'electerm-round-128x128.png'), tray)
 for (const name of ['index.html', 'js/electerm-' + pkg.version + '.js', 'css/style-' + pkg.version + '.css']) {

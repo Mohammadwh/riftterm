@@ -21,7 +21,7 @@
 
 import DANGEROUS_SESSION_FIELDS from './dangerous-session-fields.js'
 
-const SUPPORTED_PROTOCOLS = ['ssh', 'telnet', 'vnc', 'rdp', 'spice', 'serial', 'ftp', 'http', 'https', 'electerm']
+const SUPPORTED_PROTOCOLS = ['ssh', 'telnet', 'vnc', 'rdp', 'spice', 'serial', 'ftp', 'sftp', 'ftps', 'http', 'https', 'electerm']
 
 /**
  * Deny list for opts keys.
@@ -63,6 +63,8 @@ const DEFAULT_PORTS = {
   spice: 5900,
   serial: undefined, // Serial doesn't have a default port
   ftp: 21,
+  sftp: 22,
+  ftps: 21,
   http: 80,
   https: 443,
   electerm: 22 // electerm defaults to SSH port
@@ -182,7 +184,7 @@ function parseQuickConnect (str, { defaultAuthType = true } = {}) {
     const input = trimmed.replace(/\/+$/, '')
 
     // Detect protocol
-    const protocolMatch = input.match(/^(ssh|telnet|vnc|rdp|spice|serial|ftp|https?|electerm):\/\//i)
+    const protocolMatch = input.match(/^(ssh|telnet|vnc|rdp|spice|serial|sftp|ftps|ftp|https?|electerm):\/\//i)
 
     let protocol = ''
     let connectionString = ''
@@ -401,6 +403,10 @@ function parseQuickConnect (str, { defaultAuthType = true } = {}) {
       webProtocol = originalProtocol
     }
 
+    const fileProtocol = finalProtocol
+    if (finalProtocol === 'sftp') finalProtocol = 'ssh'
+    if (finalProtocol === 'ftps') finalProtocol = 'ftp'
+
     const opts = {
       type: finalProtocol
     }
@@ -509,6 +515,9 @@ function parseQuickConnect (str, { defaultAuthType = true } = {}) {
         }
       })
     }
+
+    if (fileProtocol === 'sftp') Object.assign(opts, { type: 'ssh', enableSsh: false, enableSftp: true, sshSftpSplitView: false })
+    if (fileProtocol === 'ftps') Object.assign(opts, { type: 'ftp', secure: true })
 
     return opts
   } catch (error) {

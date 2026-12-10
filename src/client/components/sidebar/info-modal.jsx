@@ -83,9 +83,11 @@ export default auto(function InfoModal ({ installSrc, upgradeInfo, infoModalTab,
     sponsorLink,
     docsLink
   } = packInfo
+  const displayName = packInfo.productName || name
+  const isRiftTerm = displayName === 'RiftTerm'
   const electermOnline = 'https://cloud.electerm.org'
   const link = releaseLink.replace('/releases', '')
-  const aboutRows = [
+  const upstreamRows = [
     { icon: <HomeOutlined />, title: e('homepage'), to: homepage },
     { icon: <GithubOutlined />, title: 'GitHub', to: link },
     { icon: <HighlightOutlined />, title: e('changeLog'), to: releaseLink },
@@ -97,6 +99,13 @@ export default auto(function InfoModal ({ installSrc, upgradeInfo, infoModalTab,
     { icon: <UserOutlined />, title: authorName, sub: email, to: authorUrl },
     { icon: <InfoCircleOutlined />, title: e('privacyNotice'), to: privacyNoticeLink }
   ]
+  const aboutRows = isRiftTerm
+    ? [
+        { icon: <GithubOutlined />, title: 'RiftTerm source', to: 'https://github.com/Mohammadwh/electerm-workbench' },
+        { icon: <AlignLeftOutlined />, title: 'Project documentation', to: 'https://github.com/Mohammadwh/electerm-workbench/blob/main/docs/workbench-design.md' },
+        { icon: <InfoCircleOutlined />, title: 'Upstream project and MIT license', to: 'https://github.com/electerm/electerm' }
+      ]
+    : upstreamRows
   const { checkingRemoteVersion, upgrading, noUpdateMessage, noUpdateMessageExpires } = upgradeInfo
   const items = [
     {
@@ -107,11 +116,11 @@ export default auto(function InfoModal ({ installSrc, upgradeInfo, infoModalTab,
           <header className='info-hero'>
             <div className='info-brand'>
               <span className='info-logo'>
-                <span role='img' aria-label={name} style={{ maskImage: `url("${logoPath2}")` }} />
+                {isRiftTerm ? <img src='images/riftterm.png' alt='RiftTerm' style={{ width: 64, height: 64 }} /> : <span role='img' aria-label={name} style={{ maskImage: `url("${logoPath2}")` }} />}
               </span>
               <small>{version}</small>
             </div>
-            <p>{e('desc')}</p>
+            <p>{isRiftTerm ? 'RiftTerm — remote access, terminals and file transfers. Built on the MIT-licensed Electerm engine.' : e('desc')}</p>
             <div className='info-meta'>
               <RunningTime />
               {installSrc && <span><InfoCircleOutlined /> {installSrc}</span>}
@@ -177,7 +186,7 @@ export default auto(function InfoModal ({ installSrc, upgradeInfo, infoModalTab,
   return (
     <Modal
       open
-      title={`${e('about')} ${name}`}
+      title={`${e('about')} ${displayName}`}
       width={720}
       wrapClassName='info-modal'
       onCancel={() => { window.store.showInfoModal = false }}

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { auto } from 'manate/react'
-import { CodeOutlined, PlusCircleFilled, SearchOutlined, KeyOutlined, HistoryOutlined } from '@ant-design/icons'
+import { PlusCircleFilled, SearchOutlined, KeyOutlined, HistoryOutlined } from '@ant-design/icons'
 import createTitle from '../../common/create-title'
 
 export default auto(function WorkbenchHome ({ onNewTab, onNewSsh, batch }) {
@@ -21,8 +21,8 @@ export default auto(function WorkbenchHome ({ onNewTab, onNewSsh, batch }) {
     <div className='no-sessions wb-home' aria-label='Workbench home'>
       <div className='wb-home-center'>
         <div className='wb-brand'>
-          <div className='wb-brand-icon'><CodeOutlined /></div>
-          <div><h1>Workbench</h1><span>Remote access &amp; terminal</span></div>
+          <img className='wb-brand-logo' src='images/riftterm.png' alt='' />
+          <div><h1>RiftTerm</h1><span>Remote access &amp; terminal</span></div>
         </div>
         <div className='wb-home-actions'>
           <button type='button' disabled={!store.hasNodePty} onClick={onNewTab}><PlusCircleFilled /> Start local terminal</button>

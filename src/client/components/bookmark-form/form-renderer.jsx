@@ -168,7 +168,8 @@ export default function FormRenderer ({ config, props, onForm }) {
     if (res.enableSsh === false && res.enableSftp === false) {
       return message.warning('SSH and SFTP all disabled')
     }
-    const obj = config.key === 'ssh' ? sshFormValues(form, res, props.formData) : { ...props.formData, ...res }
+    const merged = config.key === 'ssh' ? sshFormValues(form, res, props.formData) : { ...props.formData, ...res }
+    const obj = config.normalizeConnection ? config.normalizeConnection(merged) : merged
     if (!obj.terminalBackground?.terminalBackgroundImagePath) {
       delete obj.terminalBackground
     }

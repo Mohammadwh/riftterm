@@ -53,7 +53,7 @@ html
     #container
     #content-loading
       .morph-shape.iblock.pd3
-        img.iblock.logo-filter(src='images/electerm.png', alt='', height=80)
+        img.iblock.logo-filter(src=siteName === 'RiftTerm' ? 'images/riftterm.png' : 'images/electerm.png', alt='', height=80)
     script.
       window.et = !{JSON.stringify(_global)}
     - var url = '/src/client/entry/basic.js'

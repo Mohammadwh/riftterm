@@ -53,8 +53,9 @@ export default function createTitle (res, hide = true) {
   if (res.from === 'mcp') {
     f = `[mcp]${f}`
   }
-  if (type && type !== 'ssh') {
-    f = `[${type}]${f}`
+  const displayType = type === 'local' && res.workbenchFileOnly ? 'File' : type === 'ftp' && res.secure ? 'FTPS' : ['ssh', 'ssh-config'].includes(type) && res.enableSsh === false ? 'SFTP' : type
+  if (displayType && displayType !== 'ssh') {
+    f = `[${displayType}]${f}`
   }
   return f || e(terminalLocalType)
 }

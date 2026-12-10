@@ -6,6 +6,7 @@ const { app, dialog } = require('electron')
 const { packInfo, isTest } = require('../common/app-props')
 const { findVvFile } = require('../common/vv-file')
 const { version } = packInfo
+const commandName = packInfo.productName === 'RiftTerm' ? 'riftterm' : 'electerm'
 
 let helpInfo
 let options
@@ -29,44 +30,44 @@ function parseCommandLine (argv, options) {
 
   prog
     .version(version)
-    .name('electerm')
+    .name(commandName)
     .usage('[options] sshServer')
     .description(`
 ### Connect ssh server from command line examples:
-- electerm user@xx.com
-- electerm user@xx.com:22
-- electerm --password password --set-env "SECRET=xxx USER=hhhh" user@xx.com:22
-- electerm -l user -P 22 -i /path/to/private-key -pw password xx.com -T -t "XX Server"
+- ${commandName} user@xx.com
+- ${commandName} user@xx.com:22
+- ${commandName} --password password --set-env "SECRET=xxx USER=hhhh" user@xx.com:22
+- ${commandName} -l user -P 22 -i /path/to/private-key -pw password xx.com -T -t "XX Server"
 
 ### Other params examples:
 - server port:
-electerm -sp 30976
+${commandName} -sp 30976
 - load and run batch operation from json file:
-electerm -bo "/home/root/works.json"
+${commandName} -bo "/home/root/works.json"
 - open a .vv connection file (virt-viewer / Proxmox SPICE), connecting at once:
-electerm /path/to/console.vv
+${commandName} /path/to/console.vv
 
 ### Connect an MCP client
 For unattended setup, generate a random key and put it in a private mcp.json:
   {"apiKey": "<replace with your random key>"}
-Quit Electerm, then start it with:
-  electerm --mcp --mcp-config-file ./mcp.json
+Quit ${packInfo.productName || 'Electerm'}, then start it with:
+  ${commandName} --mcp --mcp-config-file ./mcp.json
 After unlock, connect the client to http://127.0.0.1:30837/mcp (default)
 using Streamable HTTP. Send the same key on each request:
   Authorization: Bearer <apiKey>
 
-With electerm --mcp alone, Electerm reuses the saved key or generates one.
+With ${commandName} --mcp alone, ${packInfo.productName || 'Electerm'} reuses the saved key or generates one.
 For interactive setup, open Widgets, select the running MCP Server and use
 Copy URL to give the client the authenticated URL.
 MCP Auto Run uses its saved settings. Multi-instance mode skips CLI startup.
 
 ### other connection types
 - telnet:
-electerm -tp "telnet" -opts '{"host":"192.168.1.1","port":21","username":"root","password":"123456"}'
-- rdp: electerm -tp "rdp" -opts '{"host":"192.168.1.1","port":3389","username":"root","password":"123456"}'
-- vnc: electerm -tp "vnc" -opts '{"host":"192.168.1.1","port":3389","username":"root","password":"123456"}'
-- serial: electerm -tp "serial" -opts '{"port":"COM1","baudRate":115200,"dataBits":8,"stopBits":1,"parity":"none"}'
-- local: electerm -tp "local" -opts '{"title": "local terminal"}'
+${commandName} -tp "telnet" -opts '{"host":"192.168.1.1","port":21","username":"root","password":"123456"}'
+- rdp: ${commandName} -tp "rdp" -opts '{"host":"192.168.1.1","port":3389","username":"root","password":"123456"}'
+- vnc: ${commandName} -tp "vnc" -opts '{"host":"192.168.1.1","port":3389","username":"root","password":"123456"}'
+- serial: ${commandName} -tp "serial" -opts '{"port":"COM1","baudRate":115200,"dataBits":8,"stopBits":1,"parity":"none"}'
+- local: ${commandName} -tp "local" -opts '{"title": "local terminal"}'
 
 ### Environment variables:
 - DATA_PATH:

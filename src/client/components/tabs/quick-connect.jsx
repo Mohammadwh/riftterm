@@ -74,7 +74,7 @@ export default function QuickConnect ({ batch, inputOnly }) {
       onChange: handleChange,
       className: 'width-100 quick-connect-input',
       onPressEnter: handleConnect,
-      placeholder: window.et.workbenchDesktop ? 'Quick connect...' : 'ssh|rdp|vnc|spice|serial|http|https://[username]:[password]@host:port?opts={...}',
+      placeholder: window.et.workbenchDesktop ? 'Quick connect...' : 'ssh|sftp|ftp|ftps|rdp|vnc|spice|serial|http|https://[username]:[password]@host:port?opts={...}',
       prefix: inputOnly ? <HelpIcon link={wiki} /> : undefined
     }
     const iconProps = {

@@ -41,7 +41,7 @@ mise exec node@24 -- npm ci --registry=https://registry.npmjs.org
 bash scripts/install-workbench.sh
 ```
 
-The launcher uses the unbundled Electron app under work/app and a separate Workbench profile. On Hyprland use `electerm-workbench --ozone-platform=x11` if native Wayland fails. The upstream Electerm updater is disabled for this derivative. Run the disposable-profile smoke test with the project Electron executable and scripts/smoke-workbench.cjs; the screenshot files are generated in work/.
+The launcher uses the unbundled Electron app under work/app and a separate Workbench profile. On Hyprland use `riftterm --ozone-platform=x11` if native Wayland fails. The upstream Electerm updater is disabled for this derivative. Run the disposable-profile smoke test with the project Electron executable and scripts/smoke-workbench.cjs; the screenshot files are generated in work/.
 
 
 ## Session dialog and SSH browser
@@ -49,3 +49,9 @@ Workbench opens a standalone protocol selector and reuses the upstream validated
 The upload and download buttons select local files/folders and enqueue the same upstream transfers. Run the loopback integration smoke test with the project's Electron executable:
     node_modules/electron/dist/electron scripts/smoke-workbench-ssh.cjs --ozone-platform=x11 --password-store=gnome-libsecret
 Verified: protocol selection, SSH authentication to an isolated local fixture, automatic SSH browser, mouse double-click folder navigation, upload and download with content comparison, and dock switching. File picker results are supplied by the test fixture, and no user credentials or real servers are used.
+
+
+## RiftTerm branding and protocol variants
+RiftTerm has independent desktop artwork, application title, menu entry and launcher. The internal Electron application name and profile directory remain unchanged to retain existing secure-storage compatibility. SFTP uses the SSH engine in file-only mode; explicit FTPS uses the FTP engine with TLS enabled and certificate verification. The local File session opens the existing graphical local file manager. The two quick-connect parsers support sftp:// and ftps:// aliases. Mosh, Rlogin/Rsh, XDMCP and S3 are not implemented. WSL is not applicable to this Linux-first build.
+
+Verified in the isolated GUI smoke test: independent SFTP login and listing, persistence of SFTP connection flags, FTPS connection configuration, local file browsing, automatic SSH browser, mouse navigation, upload and download content comparison. Live FTPS TLS handshake has not yet been tested.
