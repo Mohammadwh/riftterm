@@ -137,7 +137,7 @@ export default function commonGroups ({ config, store, save }) {
           aliases: [e('unregisterDeepLink')],
           render: () => <DeepLinkControl />
         },
-        desktop && {
+        desktop && !window.et.workbenchDesktop && {
           key: 'installCommand',
           label: `${e('command')} · electerm (PATH)`,
           aliases: [e('install'), e('uninstall')],

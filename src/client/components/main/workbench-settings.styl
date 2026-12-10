@@ -1,0 +1,339 @@
+// Native desktop-style configuration. Match the workspace's actual theme.
+.rift-configuration
+  color var(--text)
+  .ant-modal-container
+  .ant-modal-content
+    padding 0
+    background var(--main-dark)
+    border 1px solid var(--border)
+    border-radius 3px
+    overflow hidden
+  .ant-modal-header
+    margin 0
+    padding 9px 13px
+    border-bottom 1px solid var(--border)
+    background var(--main)
+    border-radius 0
+  .ant-modal-title
+    color var(--text)
+    font-size 13px
+    font-weight 500
+  .ant-modal-close
+    top 4px
+    right 6px
+    width 28px
+    height 28px
+  .ant-modal-body
+    padding 13px 15px 10px
+    color var(--text)
+    font-family 'Segoe UI', 'Noto Sans', Arial, sans-serif
+    font-size 12px
+  .rift-config-title
+    display flex
+    align-items center
+    gap 7px
+    img
+      width 19px
+      height 19px
+  .rift-config-tabs
+    display flex
+    overflow-x auto
+    align-items flex-end
+    scrollbar-width thin
+    button
+      display flex
+      align-items center
+      flex-shrink 0
+      justify-content center
+      gap 6px
+      height 31px
+      padding 0 11px
+      border 1px solid var(--border)
+      border-right 0
+      border-bottom 0
+      background var(--main)
+      color var(--text-dark)
+      font-size 12px
+      cursor pointer
+      &:last-child
+        border-right 1px solid var(--border)
+      .anticon
+        font-size 16px
+      &[aria-selected='true']
+        background var(--main-light)
+        color var(--text)
+        box-shadow inset 0 2px var(--primary)
+      &:hover
+      &:focus-visible
+        color var(--text)
+        background var(--main-light)
+  .rift-config-content
+    height 440px
+    max-height calc(100dvh - 163px)
+    min-height 100px
+    overflow auto
+    scrollbar-width thin
+    background var(--main)
+    padding 14px 18px
+    border 1px solid var(--border)
+  .rift-config-group
+    border 1px solid var(--border)
+    border-radius 0
+    padding 10px 12px 12px
+    margin 0 0 13px
+    min-width 0
+    legend
+      width auto
+      float none
+      padding 0 6px
+      margin 0
+      color var(--text)
+      font-size 12px
+      font-weight 600
+    p
+      margin 7px 0 0
+      color var(--text-dark)
+      line-height 1.5
+      font-size 11px
+  .rift-config-check
+    display flex
+    align-items center
+    gap 7px
+    min-height 24px
+    font-size 12px
+    cursor pointer
+    input
+      width 13px
+      height 13px
+      margin 0
+      accent-color var(--primary)
+      flex-shrink 0
+    &:has(input:disabled)
+      opacity .55
+      cursor default
+  .rift-config-field
+    display grid
+    grid-template-columns minmax(145px, 42%) minmax(0, 1fr)
+    align-items center
+    gap 8px
+    min-height 29px
+    margin 2px 0
+    font-size 12px
+  .rift-config-inputwrap
+    display flex
+    gap 4px
+    min-width 0
+    align-items center
+    input
+    select
+      font inherit
+      height 25px
+      border 1px solid var(--border)
+      background var(--main-dark)
+      color var(--text)
+      padding 2px 6px
+      border-radius 1px
+      outline none
+      min-width 0
+      width 100%
+      &:focus
+        border-color var(--primary)
+      &:disabled
+        opacity .5
+    input[type=number]
+      max-width 130px
+    button
+      height 25px
+      width 28px
+      flex-shrink 0
+      border 1px solid var(--border)
+      background var(--main-light)
+      color var(--text)
+      cursor pointer
+  .rift-config-tools
+    display grid
+    grid-template-columns repeat(auto-fit,minmax(205px, 1fr))
+    gap 6px
+  .rift-config-tool
+    min-height 27px
+    text-align left
+    display flex
+    align-items center
+    gap 7px
+    padding 4px 8px
+    border 1px solid var(--border)
+    background var(--main-dark)
+    color var(--text)
+    font-size 12px
+    cursor pointer
+    .anticon
+      color var(--primary)
+  button:not(:disabled):hover
+    border-color var(--primary)
+  .rift-terminal-preview
+    font-family monospace
+    padding 9px 12px
+    margin 8px 0
+    color #dddddd
+    min-height 72px
+    border 1px solid var(--border)
+    overflow-x auto
+    white-space nowrap
+    line-height 1.25
+  .rift-preview-cursor
+    color #7cfc9a
+  .rift-toolbar-checks
+    display grid
+    grid-template-columns repeat(auto-fit, minmax(130px,1fr))
+    gap 2px 8px
+    margin 7px 0 9px
+  .rift-config-footer
+    display flex
+    align-items center
+    justify-content flex-end
+    padding-top 10px
+    gap 8px
+    button
+      min-width 88px
+      height 30px
+      padding 0 12px
+      font-size 12px
+      border-radius 2px
+      border 1px solid var(--border)
+      background var(--main)
+      color var(--text)
+      cursor pointer
+      .anticon
+        margin-right 5px
+        color #db7674
+      &:disabled
+        opacity .45
+        cursor default
+    .rift-config-ok .anticon
+      color #69b785
+    .rift-config-state
+      margin-right auto
+      font-size 11px
+      color var(--text-dark)
+  .rift-config-error
+    color #e58484
+    font-size 11px
+    margin 6px 0 0
+  .rift-config-note
+    border-left 2px solid var(--primary)
+    padding-left 8px
+
+// Secondary editors retain their behavior but use a normal desktop dialog.
+.rift-advanced-settings
+  .ant-modal-container
+  .ant-modal-content
+    background var(--main)
+    border-radius 3px
+    border 1px solid var(--border)
+    padding 0
+    overflow hidden
+  .ant-modal-header
+    padding 10px 14px
+    margin 0
+    border-bottom 1px solid var(--border)
+    background var(--main-dark)
+  .ant-modal-body
+    padding 0
+  .rift-advanced-body
+    height 620px
+    max-height calc(100dvh - 135px)
+    position relative
+    overflow hidden
+    .setting-tabs
+      padding 5px 10px 0
+    .setting-col
+      position absolute
+      top 45px
+      bottom 0
+      left 0
+      right 0
+      overflow hidden
+    .setting-row
+      top 0
+    .setting-row-left
+      width 255px
+      border-right 1px solid var(--border)
+      padding 8px
+    .setting-row-right
+      left 255px
+      min-height 0
+      padding 10px
+      top 0
+    .preferences
+      padding 0
+      .preferences-heading h2
+        font-size 17px
+      .preferences-card
+        border-radius 2px
+      .preferences-row
+        padding 6px 9px
+      .preferences-label
+        font-size 12px
+      .preferences-section
+        margin 9px 0 12px
+    .preferences-nav
+      .item-list-unit
+        border-radius 2px
+        padding 5px 8px
+        font-size 12px
+  .rift-advanced-footer
+    display flex
+    align-items center
+    padding 8px 12px
+    justify-content space-between
+    border-top 1px solid var(--border)
+    background var(--main-dark)
+    font-size 11px
+    color var(--text-dark)
+
+.workbench-desktop
+  .workbench-toolbar.rift-toolbar-compact button
+    min-width 43px
+    .anticon
+      font-size 18px
+  .workbench-toolbar.rift-toolbar-no-labels button > span:not(.anticon)
+    display none
+  .workbench-toolbar.rift-toolbar-no-labels button
+    min-width 42px
+
+@media (max-width: 800px)
+  .rift-advanced-settings .rift-advanced-body
+    .setting-col
+      display flex
+      flex-direction column
+      .setting-row-left
+        width auto
+      .setting-row-right
+        left auto
+  .rift-configuration
+    .rift-config-tabs button
+      padding 0 7px
+    .rift-config-content
+      padding 8px
+    .rift-config-footer button
+      min-width 66px
+      padding 0 6px
+
+@media (max-width: 480px)
+  .rift-configuration .rift-config-field
+    grid-template-columns 1fr
+    gap 3px
+
+.rift-config-dark
+  color-scheme dark
+.rift-config-light
+  color-scheme light
+.rift-configuration .rift-config-content
+  scrollbar-color var(--text-disabled) var(--main-dark)
+.rift-advanced-settings .rift-advanced-body .rift-appearance-note
+  font-size 11px
+  margin 0 0 8px
+  padding 6px 8px
+  border-left 2px solid var(--primary)
+  color var(--text-dark)
+  background var(--main-dark)

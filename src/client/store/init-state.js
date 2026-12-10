@@ -35,6 +35,7 @@ import {
 import * as ls from '../common/safe-local-storage'
 import { exclude } from 'manate'
 import initSettingItem from '../common/init-setting-item'
+import { normalizeRiftPreferences } from '../common/rift-preferences'
 
 const e = window.translate
 
@@ -70,6 +71,8 @@ export default () => {
     bookmarksMap: new Map(),
     sidebarPanelTab: 'bookmarks',
     workbenchSessionDialog: false,
+    workbenchSettingsOpen: false,
+    workbenchPreferences: normalizeRiftPreferences(ls.getItemJSON('riftterm-preferences', {})),
     workbenchServerInfo: ls.getItem('riftterm-server-overview') !== 'false',
     workbenchLogColors: ls.getItem('riftterm-log-colors') !== 'false',
     workbenchTerminalStyle: ls.getItem('riftterm-terminal-style') === 'configured' ? 'configured' : 'classic',

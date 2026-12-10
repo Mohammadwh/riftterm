@@ -34,7 +34,17 @@ function workbenchSshConfig (config, fileOnly = false) {
   const other = sshAuthFields.filter(field => !used.has(field.name))
   return {
     ...config,
-    initValues: props => ({ ...config.initValues(props), ...(fileOnly ? { enableSsh: false, enableSftp: true, sshSftpSplitView: false } : {}) }),
+    initValues: props => {
+      const initial = config.initValues(props)
+      const prefs = props.store.workbenchPreferences
+      const formData = props.formData || {}
+      if (formData.id?.startsWith(newBookmarkIdPrefix)) {
+        if (formData.x11 === undefined) initial.x11 = !!prefs.sshDefaultX11
+        if (formData.enableSftp === undefined) initial.enableSftp = prefs.sshDefaultSftp !== false
+        if (formData.username === undefined && prefs.sshDefaultUser) initial.username = prefs.sshDefaultUser
+      }
+      return { ...initial, ...(fileOnly ? { enableSsh: false, enableSftp: true, sshSftpSplitView: false } : {}) }
+    },
     normalizeConnection: item => fileOnly ? { ...item, type: 'ssh', enableSsh: false, enableSftp: true, sshSftpSplitView: false } : item,
     tabs: () => [
       { key: 'basic', label: fileOnly ? 'Basic SFTP settings' : 'Basic SSH settings', fields: basic },

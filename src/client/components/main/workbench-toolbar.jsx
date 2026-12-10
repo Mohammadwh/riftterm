@@ -9,6 +9,8 @@ import './workbench.styl'
 
 export default auto(function WorkbenchToolbar ({ store }) {
   const [dialog, setDialog] = useState('')
+  const prefs = store.workbenchPreferences
+  const showButton = name => !prefs.hiddenToolbar.includes(name)
   const activeTab = store.tabs.find(tab => tab.id === store.activeTabId)
   const monitorAvailable = isRemoteShellTab(activeTab)
   const monitorOn = monitorAvailable && !!store.config.remoteMonitorBarEnabled
@@ -62,6 +64,7 @@ export default auto(function WorkbenchToolbar ({ store }) {
     { label: 'Help', icon: QuestionCircleFilled, color: '#2c85c4', action: () => store.openAbout() }
   ]
   function renderAction ({ label, icon: Icon, action, disabled, color, pressed }) {
+    if (!showButton(label)) return null
     return <button type='button' key={label} title={label} onClick={action} disabled={disabled} aria-pressed={pressed}><Icon style={{ color }} aria-hidden='true' /><span>{label}</span></button>
   }
   return (
@@ -72,11 +75,13 @@ export default auto(function WorkbenchToolbar ({ store }) {
             <Dropdown key={label} menu={{ items }} trigger={['click']}><button type='button'>{label}</button></Dropdown>
           ))}
         </nav>
-        <nav className='workbench-toolbar' aria-label='Workbench tools'>
+        <nav className={'workbench-toolbar' + (prefs.toolbarCompact ? ' rift-toolbar-compact' : '') + (!prefs.toolbarLabels ? ' rift-toolbar-no-labels' : '')} aria-label='Workbench tools'>
           {actions.slice(0, 6).map(renderAction)}
-          <Dropdown menu={{ items: splitItems, onClick: ({ key }) => store.setLayout(key) }} trigger={['click']}>
-            <button type='button' title='Split terminal layout'><AppstoreOutlined style={{ color: '#327ac0' }} /><span>Split</span></button>
-          </Dropdown>
+          {showButton('Split') && (
+            <Dropdown menu={{ items: splitItems, onClick: ({ key }) => store.setLayout(key) }} trigger={['click']}>
+              <button type='button' title='Split terminal layout'><AppstoreOutlined style={{ color: '#327ac0' }} /><span>Split</span></button>
+            </Dropdown>
+          )}
           <div className='wb-ribbon-divider' />
           {actions.slice(6).map(renderAction)}
           <span className='workbench-wordmark'><img src='images/riftterm.png' alt='' /> RIFTTERM</span>

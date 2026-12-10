@@ -42,6 +42,7 @@ export function getClassicTerminalConfig (config) {
     lineHeight: 1.15,
     keywords: globalThis.window?.store?.workbenchLogColors ? mergeKeywordPreset(config.keywords || [], classicLogPreset) : config.keywords,
     letterSpacing: 0,
+    ...globalThis.window?.store?.workbenchPreferences?.classicOverrides,
     riftClassicTerminal: true
   }
 }

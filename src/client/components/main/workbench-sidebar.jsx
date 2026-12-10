@@ -5,6 +5,7 @@ import BookmarkSelect from '../sidebar/bookmark-select'
 import HistoryPanel from '../sidebar/history'
 import QuickConnect from '../tabs/quick-connect'
 import { workbenchSftpDock, isWorkbenchSshTab } from './workbench-dock'
+import { refs } from '../common/ref'
 import './workbench.styl'
 
 export default auto(function WorkbenchSidebar ({ store }) {
@@ -20,9 +21,17 @@ export default auto(function WorkbenchSidebar ({ store }) {
     return () => { if (host.contains(workbenchSftpDock)) host.removeChild(workbenchSftpDock) }
   }, [])
   useEffect(() => {
-    if (remoteAvailable) store.handleSidebarPanelTab('files')
-    else if (store.sidebarPanelTab === 'files') store.handleSidebarPanelTab('bookmarks')
+    if (remoteAvailable && store.workbenchPreferences.sshAutoBrowser) store.handleSidebarPanelTab('files')
+    else if (!remoteAvailable && store.sidebarPanelTab === 'files') store.handleSidebarPanelTab('bookmarks')
   }, [tab?.id, tab?.status, remoteAvailable])
+  const previousPage = useRef(page)
+  useEffect(() => {
+    if (page === 'files' && previousPage.current !== page && store.config.autoRefreshWhenSwitchToSftp) {
+      const sftp = refs.get('sftp-' + tab?.id)
+      if (sftp?.sftp && !sftp.state.loadingSftp) sftp.remoteList()
+    }
+    previousPage.current = page
+  }, [page, tab?.id])
   const select = page => store.handleSidebarPanelTab(page)
   const startResize = e => {
     e.currentTarget.setPointerCapture(e.pointerId)

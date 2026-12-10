@@ -120,6 +120,7 @@ function SettingsEditor ({ terminal, config, store, validationMessages }) {
 
   return (
     <div className='preferences'>
+      {terminal && window.et.workbenchDesktop && store.workbenchTerminalStyle === 'classic' && <p className='rift-appearance-note'>Classic terminal font and cursor overrides are managed in Configuration → Terminal. Choose Configured theme there to use the advanced appearance settings.</p>}
       <SettingsHeader
         headerRef={header} title={title}
         query={mode === 'form' ? query : undefined} onSearch={mode === 'form' ? setQuery : undefined}

@@ -2,6 +2,7 @@
  * common functions
  */
 
+import { normalizeRiftPreferences } from '../common/rift-preferences'
 import { resolveSshAuth } from '../common/ssh-auth-fields.js'
 import handleError from '../common/error-handler'
 import Modal from '../components/common/modal'
@@ -47,6 +48,12 @@ export default Store => {
 
   Store.prototype.updateConfig = function (ext) {
     window.store.setConfig(ext)
+  }
+
+  Store.prototype.setRiftPreferences = function (preferences) {
+    const next = normalizeRiftPreferences(preferences)
+    window.store.workbenchPreferences = next
+    ls.setItemJSON('riftterm-preferences', next)
   }
 
   Store.prototype.setWorkbenchServerInfo = function (enabled) {

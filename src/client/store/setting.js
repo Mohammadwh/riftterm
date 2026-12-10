@@ -91,6 +91,12 @@ export default Store => {
 
   Store.prototype.openSetting = function () {
     const { store } = window
+    if (window.et.workbenchDesktop) {
+      if (store.isSecondInstance) return message.warning(e('sencondInstanceTip'))
+      if (store.showModal === modals.setting) store.hideSettingModal()
+      store.workbenchSettingsOpen = !store.workbenchSettingsOpen
+      return
+    }
     if (
       store.settingTab === settingMap.setting &&
       store.settingItem.id === settingCommonId &&
