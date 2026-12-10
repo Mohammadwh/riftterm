@@ -51,6 +51,8 @@ export default auto(function RiftPasswordManager ({ store }) {
   const [error, setError] = useState('')
   const [query, setQuery] = useState('')
   const [revealed, setRevealed] = useState('')
+  const [reauth, setReauth] = useState(null)
+  const [actionPassword, setActionPassword] = useState('')
   const [editing, setEditing] = useState(null)
   const [draft, setDraft] = useState('')
   const [changing, setChanging] = useState(false)
@@ -58,7 +60,7 @@ export default auto(function RiftPasswordManager ({ store }) {
   const [next, setNext] = useState('')
   const [confirmation, setConfirmation] = useState('')
   const close = () => { if (!busy) store.riftPasswordManagerOpen = false }
-  const lock = () => { setUnlocked(false); setMaster(''); setRevealed(''); setEditing(null); setDraft(''); setChanging(false); setCurrent(''); setNext(''); setConfirmation(''); setError('') }
+  const lock = () => { setUnlocked(false); setMaster(''); setRevealed(''); setReauth(null); setActionPassword(''); setEditing(null); setDraft(''); setChanging(false); setCurrent(''); setNext(''); setConfirmation(''); setError('') }
   const verify = async () => {
     if (busy) return
     setBusy(true); setError('')
@@ -94,12 +96,31 @@ export default auto(function RiftPasswordManager ({ store }) {
     okButtonProps: { danger: true },
     onOk: () => { if (!changeStoredPassword(store, row, '')) message.error('The saved connection changed.'); setRevealed('') }
   })
+  const authorizeAction = async () => {
+    if (busy || !reauth) return
+    setBusy(true); setError('')
+    try {
+      if (!await invoke('riftVerifyMaster', actionPassword)) throw new Error('Verification failed.')
+      const row = savedPasswords(store).find(item => keyFor(item) === reauth.key && item.identity === reauth.identity)
+      if (!row) throw new Error('The saved connection changed.')
+      if (reauth.action === 'show') setRevealed(reauth.key)
+      else if (reauth.action === 'copy') { copyToClipboard(row.password); setRevealed('') }
+      setReauth(null)
+    } catch { setError('Incorrect master password or the saved connection changed.') } finally { setActionPassword(''); setBusy(false) }
+  }
+  const requestAction = (row, action) => {
+    setRevealed('')
+    setEditing(null); setChanging(false)
+    setReauth({ key: keyFor(row), identity: row.identity, action })
+    setActionPassword('')
+    setError('')
+  }
   const saveEdit = () => {
     if (!draft || !editing) return
     if (!changeStoredPassword(store, editing, draft)) { setError('The saved connection changed.'); return }
     setEditing(null); setDraft(''); setRevealed('')
   }
-  const transfer = mode => { setRevealed(''); setEditing(null); setDraft(''); store.riftTransferRequest = { kind: 'passwords', mode } }
+  const transfer = mode => { setRevealed(''); setReauth(null); setActionPassword(''); setEditing(null); setDraft(''); store.riftTransferRequest = { kind: 'passwords', mode } }
   return (
     <Modal {...modalProps} open title='RiftTerm passwords management' width={820} onCancel={close} footer={null}>
       {!unlocked
@@ -116,7 +137,7 @@ export default auto(function RiftPasswordManager ({ store }) {
             <div className='rift-secret-toolbar'>
               <Button icon={<ImportOutlined />} onClick={() => transfer('import')}>Import passwords</Button>
               <Button icon={<ExportOutlined />} onClick={() => transfer('export')}>Export passwords</Button>
-              <Button icon={<KeyOutlined />} onClick={() => { setChanging(!changing); setEditing(null); setRevealed('') }}>Change master password</Button>
+              <Button icon={<KeyOutlined />} onClick={() => { setChanging(!changing); setEditing(null); setRevealed(''); setReauth(null); setActionPassword('') }}>Change master password</Button>
               <Button icon={<LockOutlined />} onClick={lock}>Lock manager</Button>
             </div>
             <Input aria-label='Search passwords' placeholder='Search session, username or host…' value={query} onChange={event => setQuery(event.target.value)} />
@@ -132,9 +153,9 @@ export default auto(function RiftPasswordManager ({ store }) {
                         <td>{row.username || '—'}</td>
                         <td className='rift-password-value'>{revealed === key ? row.password : '••••••••'}</td>
                         <td className='rift-row-actions'>
-                          <Button type='text' size='small' icon={<EyeOutlined />} title='Show / hide password' onClick={() => setRevealed(revealed === key ? '' : key)} />
-                          <Button type='text' size='small' icon={<CopyOutlined />} title='Copy password' onClick={() => { copyToClipboard(row.password); setRevealed('') }} />
-                          <Button type='text' size='small' icon={<EditOutlined />} title='Edit password' onClick={() => { setEditing(row); setDraft(''); setRevealed(''); setChanging(false) }} />
+                          <Button type='text' size='small' icon={<EyeOutlined />} title='Show / hide password' onClick={() => revealed === key ? setRevealed('') : requestAction(row, 'show')} />
+                          <Button type='text' size='small' icon={<CopyOutlined />} title='Copy password' onClick={() => requestAction(row, 'copy')} />
+                          <Button type='text' size='small' icon={<EditOutlined />} title='Edit password' onClick={() => { setEditing(row); setDraft(''); setRevealed(''); setChanging(false); setReauth(null); setActionPassword('') }} />
                           <Button type='text' size='small' danger icon={<DeleteOutlined />} title='Remove password' onClick={() => remove(row)} />
                         </td>
                       </tr>
@@ -144,6 +165,13 @@ export default auto(function RiftPasswordManager ({ store }) {
                 </tbody>
               </table>
             </div>
+            {reauth && (
+              <form className='rift-secret-editor' onSubmit={event => { event.preventDefault(); authorizeAction() }}>
+                <strong>{reauth.action === 'show' ? 'Reveal password' : 'Copy password'} — verify master password</strong>
+                {passwordField('Verify master password', actionPassword, setActionPassword)}
+                <div className='rift-secret-actions'><Button onClick={() => { setReauth(null); setActionPassword(''); setError('') }}>Cancel</Button><Button type='primary' htmlType='submit' loading={busy} disabled={!actionPassword}>Verify</Button></div>
+              </form>
+            )}
             {editing && (
               <div className='rift-secret-editor'>
                 <strong>Edit password — {editing.title}</strong>

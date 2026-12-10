@@ -74,6 +74,12 @@ function createDb (appPath, defaultUserName, { enc, dec, vaultMode = false, lega
     }
   }
 
+  if (!vaultMode && tables.some(table => (table === 'data' ? dataDb : mainDb).prepare('SELECT 1 FROM "' + table + '" WHERE data LIKE ? LIMIT 1').get('enc:rift1:%'))) {
+    mainDb.close()
+    dataDb.close()
+    throw new Error('This profile requires a RiftTerm version with master-password support.')
+  }
+
   // Helper function to get the appropriate database for a table
   function getDatabase (dbName) {
     return dbName === 'data' ? dataDb : mainDb

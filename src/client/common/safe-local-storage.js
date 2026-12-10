@@ -112,6 +112,7 @@ export function safeSetItemOnce (id, str) {
 }
 
 export function safeSetItem (id, str) {
+  if (window.et.workbenchDesktop) return safeSetItemOnce(id, str)
   try {
     safeSetItemOnce(id, str)
   } catch (e) {

@@ -110,6 +110,10 @@ export default function BookmarkTreeSelect (props) {
   }, [checkedKeys, bookmarks])
 
   const handleExport = () => {
+    if (window.et.workbenchDesktop) {
+      window.store.riftTransferRequest = { kind: 'sessions', mode: 'export', ids: selectedBookmarks.map(b => b.id) }
+      return
+    }
     const stamp = time(undefined, 'YYYY-MM-DD-HH-mm-ss')
     const txt = JSON.stringify(deepCopy(selectedBookmarks), null, 2)
     download('bookmarks-' + stamp + '.json', txt)

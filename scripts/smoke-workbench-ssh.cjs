@@ -44,7 +44,16 @@ const timer = setTimeout(() => { console.error('SSH_SMOKE_TIMEOUT'); finish(1) }
 function registerWindow (win) {
   win.webContents.once('did-finish-load', async () => {
     if (win.webContents.getURL().endsWith('/vault/startup.html')) {
-      console.log('Complete the master password setup manually in the disposable test profile.')
+      for (let i = 0; i < 50 && !win.isDestroyed(); i++) {
+        const ready = await win.webContents.executeJavaScript('document.getElementById("submit").textContent === "Create & unlock"')
+        if (ready) {
+          await win.webContents.executeJavaScript('document.getElementById("password").value = "disposable-smoke-master-2026"; document.getElementById("confirmation").value = "disposable-smoke-master-2026"; document.getElementById("submit").click(); true')
+          return
+        }
+        await pause(150)
+      }
+      console.error('MASTER_SETUP_TIMEOUT')
+      app.exit(1)
       return
     }
     const evaluate = js => win.webContents.executeJavaScript(js)
