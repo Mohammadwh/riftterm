@@ -49,7 +49,7 @@ export default class SessionWrapper extends Component {
       cwd: '',
       sftpPathFollowSsh: !!props.config.sftpPathFollowSsh,
       key: Math.random(),
-      splitSize: [50, 50],
+      splitSize: [70, 30],
       sessionOptions: null,
       broadcastInput: false,
       wrapDisabled: false,
@@ -567,7 +567,8 @@ export default class SessionWrapper extends Component {
       height
     } = this.props
     const all = direction === 'leftRight' ? width : height
-    const size = sizes.map(d => d * 100 / all)
+    const ordered = direction === 'leftRight' && !window.store.isMobile ? [...sizes].reverse() : sizes
+    const size = ordered.map(d => d * 100 / all)
     this.setState({
       splitSize: size
     })
@@ -618,6 +619,14 @@ export default class SessionWrapper extends Component {
     const paneProps2 = {
       ...paneProps,
       size: s2
+    }
+    if (layout === 'horizontal' && !window.store.isMobile) {
+      return (
+        <Splitter {...splitterProps}>
+          <SplitterPane key='sftp' {...paneProps2}>{this.renderSftp()}</SplitterPane>
+          <SplitterPane key='terminal' {...paneProps1}>{this.renderTerminals()}</SplitterPane>
+        </Splitter>
+      )
     }
     return (
       <Splitter {...splitterProps}>

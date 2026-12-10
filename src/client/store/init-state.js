@@ -211,13 +211,13 @@ export default () => {
     shortcutBarKbOffset: 0,
 
     // sidebar
-    openedSideBar: ls.getItem(openedSidebarKey) || '',
+    openedSideBar: ls.getItem(openedSidebarKey) ?? 'bookmarks',
     _leftSidePanelWidth: parseInt(ls.getItem(leftSidePanelWidthKey), 10) || 300,
     // whether the far-left icon bar is open (hide/show works on every platform)
     _leftSideBarOpen: leftSideBarOpen,
     addPanelWidth: parseInt(ls.getItem(addPanelWidthLsKey), 10) || 300,
     menuOpened: false,
-    pinned: ls.getItem(sidebarPinnedKey) === 'true',
+    pinned: ls.getItem(sidebarPinnedKey) !== 'false',
 
     // info/help modal
     showInfoModal: false,

@@ -1,5 +1,6 @@
 import { auto } from 'manate/react'
 import { lazy, Suspense, useEffect } from 'react'
+import WorkbenchToolbar from "./workbench-toolbar"
 import Layout from '../layout/layout'
 import FileInfoModal from '../sftp/file-info-modal'
 import FileCompareModal from '../sftp/file-compare-modal'
@@ -157,6 +158,7 @@ export default auto(function Index (props) {
   const remoteMonitorBarVisible = isRemoteMonitorBarVisible(store)
   const cls = classnames({
     loaded: configLoaded,
+    "workbench-desktop": !store.isMobile,
     'not-webapp': !window.et.isWebApp,
     // the frame is the system one (macOS traffic lights, Linux/Windows title
     // bar). Also true in Windows WCO mode, where the caption buttons are drawn
@@ -353,6 +355,7 @@ export default auto(function Index (props) {
         <div
           id='outside-context'
         >
+          {!store.isMobile && !fullscreen && <WorkbenchToolbar store={store} />}
           <Sidebar {...sidebarProps} />
           <Layout
             store={store}

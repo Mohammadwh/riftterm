@@ -1,0 +1,106 @@
+.workbench-desktop
+  --wb-chrome: #edf1f5
+  --wb-line: #b7c3cf
+  --wb-ink: #263648
+  --wb-accent: #286ca7
+  --wb-hover: #d9e8f6
+  .workbench-toolbar
+    position absolute
+    top 0
+    left 0
+    right 0
+    height 64px
+    display flex
+    align-items center
+    gap 3px
+    padding 5px 12px
+    background var(--wb-chrome)
+    border-bottom 1px solid var(--wb-line)
+    color var(--wb-ink)
+    z-index 80
+    overflow-x auto
+    button
+      min-width 72px
+      height 52px
+      display flex
+      flex-direction column
+      align-items center
+      justify-content center
+      gap 4px
+      border 1px solid transparent
+      border-radius 4px
+      background transparent
+      color inherit
+      cursor pointer
+      font-size 12px
+      white-space nowrap
+      .anticon
+        font-size 23px
+        color var(--wb-accent)
+      &:hover:not(:disabled)
+        border-color var(--wb-line)
+        background var(--wb-hover)
+      &:focus-visible
+        outline 2px solid var(--wb-accent)
+      &:disabled
+        opacity .4
+        cursor default
+  .workbench-wordmark
+    margin-left auto
+    padding 0 12px
+    font-size 11px
+    font-weight 700
+    letter-spacing 1.5px
+  &:not(.fullscreen)
+    .sidebar
+      top calc(var(--tabs-height) + 64px)
+    .layout-wrap
+    .sessions
+      margin-top 64px
+  &.fullscreen
+    .workbench-toolbar
+      display none
+  .tabs
+    background var(--wb-chrome)
+    border-bottom 1px solid var(--wb-line)
+  .tab
+    border 1px solid var(--wb-line)
+    border-bottom 0
+    border-radius 3px 3px 0 0
+    background #e1e7ed
+    color var(--wb-ink)
+    &.active
+      background #fff
+      color #174c80
+      box-shadow inset 0 2px 0 var(--wb-accent)
+      &::before
+        display none
+    .tab-close
+      color var(--wb-ink)
+      background transparent
+    &:hover .tab-close
+      display block
+  .sidebar
+    border-right 1px solid var(--border)
+  .control-icon-wrap
+    padding 10px 0
+  .no-sessions
+    padding 28px 20px
+  .no-session-logo
+    padding 16px 0
+  .workbench-home-heading
+    font-size 26px
+    font-weight 600
+    margin 12px 0 4px
+  .workbench-home-description
+    color var(--text-dark)
+    margin-bottom 24px
+  .workbench-home-actions
+    display flex
+    justify-content center
+    gap 8px
+    flex-wrap wrap
+    margin-bottom 16px
+  .workbench-home-actions .ant-btn
+    min-height 40px
+    min-width 130px

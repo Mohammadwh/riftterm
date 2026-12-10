@@ -75,7 +75,7 @@ module.exports = exports.default = {
   hideIP: false,
   dataSyncSelected: 'all',
   sessionLogPath: '',
-  sshSftpSplitView: false,
+  sshSftpSplitView: true,
   showCmdSuggestions: false,
   restoreTerminalSessionOnReload: false,
   startDirectoryLocal: '',
@@ -87,7 +87,7 @@ module.exports = exports.default = {
   disableShortcutBar: false,
   onlyShowTitleInTab: false,
   disableConfirmForLargeClipboardContent: false,
-  doubleClickToOpenBookmark: false,
+  doubleClickToOpenBookmark: true,
   leftSideBarIcons: [
     'bookmarks',
     'quickConnect',
