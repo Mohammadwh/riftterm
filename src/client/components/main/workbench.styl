@@ -830,3 +830,170 @@
     .xterm-viewport
       scrollbar-width thin
       scrollbar-color #565656 #101010
+
+// Classic session tree: compact rows, stable names, no hover-only action clutter.
+.workbench-desktop
+  .wb-dock-content
+    padding 2px 3px
+  .rift-session-tree
+    .tree-list-header
+      .ant-btn
+        padding 0 6px
+        height 24px
+        font-size 12px
+      .ant-input
+        font-size 11px
+      .pd1y
+        padding 3px 0
+      .pd1b
+        padding-bottom 2px
+    .tree-list-row
+      height 21px
+    .tree-item
+    .tree-item-title
+      line-height 21px
+      height 21px
+      font-size 12px
+      border-radius 0
+    .tree-item
+      padding-left 3px
+      &.is-category .tree-item-title
+        font-size 12px
+        font-weight 600
+      &.kb-selected
+        outline none
+        box-shadow inset 0 0 0 1px var(--wb-hover-line)
+      &.selected
+      &.kb-selected
+        background var(--wb-hover)
+    .tree-expander
+      line-height 21px
+      font-size 9px
+    .wb-tree-icon
+      margin-right 5px
+      font-size 13px
+    .tree-list-row-group
+      align-items center
+  .wb-dock-title
+    min-height 25px
+  .wb-dock-actions
+    padding 1px 5px
+  .wb-sftp-session
+    flex-direction column
+    .rift-sftp-files
+      flex 1
+      min-height 0
+      overflow hidden
+    .sftp-item:not(.virtual-file-unit)
+      height 20px
+      line-height 20px
+      margin-bottom 1px
+      .sftp-file-prop
+        height 20px
+        line-height 20px
+        font-size 11px
+        background transparent
+      &.selected .sftp-file-prop
+      &:hover .sftp-file-prop
+        background var(--wb-hover)
+        color var(--wb-ink)
+    .sftp-item img
+      max-height 13px
+    .sftp-table-content
+      scrollbar-width thin
+  .rift-sftp-footer
+    flex-shrink 0
+    padding 5px 5px 7px
+    border-top 1px solid var(--wb-line)
+    background var(--wb-surface)
+    display flex
+    flex-direction column
+    gap 6px
+    font-size 11px
+    label
+      display flex
+      gap 5px
+      align-items center
+      cursor pointer
+      color var(--wb-ink)
+      input
+        margin 0
+        accent-color var(--wb-accent)
+    .rift-monitor-toggle
+      display flex
+      align-items center
+      gap 6px
+      padding 4px 5px
+      border 1px solid var(--wb-line)
+      background var(--wb-raised)
+      color var(--wb-ink)
+      border-radius 2px
+      font-size 11px
+      cursor pointer
+      > .anticon
+        color #5bb4b6
+      &[aria-pressed='true']
+        background var(--wb-hover)
+        border-color var(--wb-accent)
+        .rift-monitor-led
+          background #71c88b
+      &:disabled
+        opacity .5
+        cursor default
+    .rift-monitor-led
+      margin-left auto
+      height 6px
+      width 6px
+      background var(--wb-muted)
+      border-radius 50%
+  .remote-monitor-bar
+    .remote-monitor-item
+      padding 0 6px
+      gap 4px
+      font-size 11px
+      border-right 1px solid var(--wb-line)
+    .remote-monitor-item-cpuHistory
+      padding 0 4px
+    .rift-resource-meter
+      width 28px
+      height 7px
+    .rift-monitor-icon
+      font-size 12px
+      color #75b7bc
+    .rift-monitor-icon-cpu
+    .rift-monitor-icon-memory
+      color #82c894
+    .rift-monitor-icon-upload
+    .rift-monitor-icon-download
+      color #6cace3
+    .rift-monitor-icon-disks
+      color #c6ba80
+    .remote-monitor-item-hostname
+      display inline-flex
+      max-width 160px
+    .remote-monitor-controls
+      .ant-btn
+        width 24px
+
+.rift-session-context
+  .ant-dropdown-menu
+    border-radius 2px
+    padding 3px
+    min-width 185px
+    border 1px solid var(--border)
+    .ant-dropdown-menu-item
+      min-height 25px
+      padding 3px 9px
+      border-radius 0
+      font-size 12px
+
+.workbench-desktop .rift-session-tree .tree-list-header
+  .ant-input-affix-wrapper
+  .ant-input-group-addon
+  .ant-input
+    min-height 24px
+    max-height 24px
+    box-sizing border-box
+  .ant-input-affix-wrapper .ant-input
+    min-height 0
+    max-height 20px

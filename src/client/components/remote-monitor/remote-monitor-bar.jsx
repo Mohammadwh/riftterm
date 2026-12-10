@@ -2,7 +2,8 @@ import { auto } from 'manate/react'
 import { Button, Popover } from 'antd'
 import {
   CloseOutlined,
-  WarningOutlined
+  WarningOutlined,
+  DesktopOutlined, DashboardOutlined, HddOutlined, DatabaseOutlined, ArrowUpOutlined, ArrowDownOutlined, ClockCircleOutlined, UserOutlined
 } from '@ant-design/icons'
 import { useEffect, useMemo, useState } from 'react'
 import { statusMap } from '../../common/constants'
@@ -94,7 +95,7 @@ function summaryFor (id, snapshot, levels) {
     const memory = groupOf(snapshot, 'memory').data
     return memory
       ? window.et.workbenchDesktop
-        ? 'RAM ' + formatBytes(memory.usedBytes) + ' / ' + formatBytes(memory.totalBytes) + ' (' + Math.round(memory.percent) + '%)'
+        ? formatBytes(memory.usedBytes) + ' / ' + formatBytes(memory.totalBytes) + ' (' + Math.round(memory.percent) + '%)'
         : 'Mem ' + formatBytes(memory.usedBytes) + ' / ' + formatBytes(memory.totalBytes)
       : window.et.workbenchDesktop ? 'RAM —' : 'Mem —'
   }
@@ -117,7 +118,7 @@ function summaryFor (id, snapshot, levels) {
   if (id === 'disks') {
     const disks = sortDisks(groupOf(snapshot, 'disks').data)
     if (!disks.length) return 'Disk —'
-    const shown = disks.slice(0, 3)
+    const shown = disks.slice(0, window.et.workbenchDesktop ? 1 : 3)
     const groupReady = groupOf(snapshot, 'disks').status === 'ready'
     return (
       <span className='remote-monitor-disk-summary'>
@@ -131,7 +132,7 @@ function summaryFor (id, snapshot, levels) {
                 className={`remote-monitor-disk-value remote-monitor-level-${level}`}
                 key={disk.mount}
               >
-                {window.et.workbenchDesktop ? 'Disk ' + disk.mount + ': ' + formatBytes(disk.usedBytes) + '/' + formatBytes(disk.totalBytes) + ' (' + disk.percent + '%)' : disk.mount + ':' + disk.percent + '%'}
+                {window.et.workbenchDesktop ? disk.mount + ': ' + disk.percent + '%' : disk.mount + ':' + disk.percent + '%'}
               </span>
             )
           })
@@ -141,6 +142,13 @@ function summaryFor (id, snapshot, levels) {
     )
   }
   return '—'
+}
+
+const riftMonitorIcons = { hostname: DesktopOutlined, cpu: DashboardOutlined, memory: DatabaseOutlined, upload: ArrowUpOutlined, download: ArrowDownOutlined, uptime: ClockCircleOutlined, users: UserOutlined, disks: HddOutlined }
+
+function renderMonitorIcon (id) {
+  const Icon = riftMonitorIcons[id]
+  return window.et.workbenchDesktop && Icon ? <Icon aria-hidden='true' className={'rift-monitor-icon rift-monitor-icon-' + id} /> : null
 }
 
 function renderUsageMeter (id, snapshot) {
@@ -420,6 +428,7 @@ export default auto(function RemoteMonitorBar ({ store, style }) {
             type='button'
           >
             {statusMarker(level)}
+            {renderMonitorIcon(item.id)}
             {renderUsageMeter(item.id, snapshot)}
             {summary}
           </button>

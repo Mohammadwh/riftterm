@@ -56,6 +56,8 @@ export default class ItemListTree extends Component {
     this.listRef = React.createRef()
   }
 
+  get rowHeight () { return this.props.workbenchTree ? 21 : treeRowHeight }
+
   onSubmit = false
 
   onSubmitEdit = false
@@ -218,8 +220,8 @@ export default class ItemListTree extends Component {
     if (rowIndex < 0) {
       return
     }
-    const rowTop = rowIndex * treeRowHeight
-    const rowBottom = rowTop + treeRowHeight
+    const rowTop = rowIndex * this.rowHeight
+    const rowBottom = rowTop + this.rowHeight
     const viewportTop = listWrap.scrollTop
     const viewportBottom = viewportTop + listWrap.clientHeight
 
@@ -358,6 +360,7 @@ export default class ItemListTree extends Component {
   }
 
   handleNewBookmark = () => {
+    if (this.props.workbenchTree) return window.store.onNewSsh()
     this.props.onClickItem(getInitItem([], settingMap.bookmarks))
   }
 
@@ -794,7 +797,7 @@ export default class ItemListTree extends Component {
     } else {
       deplicateIndex = bookmarkWithSameTitle.length
     }
-    newbookmark.title = item.title + '(' + deplicateIndex + ')'
+    newbookmark.title = (item.title || item.host || item.path || item.type || 'Session') + ' (' + deplicateIndex + ')'
     const categoryId = findBookmarkGroupId(bookmarkGroups, item.id)
     window.store.storeAssign({
       currentBookmarkGroupId: categoryId
@@ -854,6 +857,9 @@ export default class ItemListTree extends Component {
         activeItemId={this.props.activeItemId}
         selectedRowKey={this.state.selectedRowKey}
         staticList={this.props.staticList}
+        workbenchTree={this.props.workbenchTree}
+        onContextRow={() => this.setState({ selectedRowKey: row.key })}
+        onOpenBookmark={item => this.selectBookmarkById(item.id, this.props.onDoubleClickItem || this.props.onClickItem)}
         leftSidePanelWidth={this.props.leftSidePanelWidth}
         {...pick(
           this,
@@ -899,7 +905,7 @@ export default class ItemListTree extends Component {
       }
       const row = rows[rowIndex]
       return {
-        top: rowIndex * treeRowHeight,
+        top: rowIndex * this.rowHeight,
         // same capped offset as the row it edits (tree-list-layout.js)
         left: treeGroupPaddingPx(row.depth),
         title: categoryTitle,
@@ -944,7 +950,7 @@ export default class ItemListTree extends Component {
     }
     const parentRow = rows[parentIndex]
     return {
-      top: (parentIndex + 1) * treeRowHeight,
+      top: (parentIndex + 1) * this.rowHeight,
       left: treeIndentPx(parentRow.depth),
       title: bookmarkGroupTitle,
       color: bookmarkGroupColor,
@@ -965,7 +971,7 @@ export default class ItemListTree extends Component {
     return (
       <VirtualTreeList
         items={rows}
-        rowHeight={treeRowHeight}
+        rowHeight={this.rowHeight}
         containerRef={this.listRef}
         insertionGap={editor?.insertionGap}
         renderItem={row => this.renderVirtualRow(row, editor)}
@@ -1015,7 +1021,7 @@ export default class ItemListTree extends Component {
     const { rows } = this.getVisibleTreeData()
     const editor = this.getEditorOverlayState(rows)
     return (
-      <div className={`tree-list item-type-${type}`}>
+      <div className={`tree-list item-type-${type}${this.props.workbenchTree ? ' rift-session-tree' : ''}`}>
         <div className='tree-list-header'>
           {
             staticList

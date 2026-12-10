@@ -23,7 +23,7 @@ import classnames from 'classnames'
 import { pick } from 'lodash-es'
 import Input from '../common/input-auto-focus'
 import formatSshTunnel, { sshTunnelStatusText } from '../../common/format-ssh-tunnel'
-import { statusMap } from '../../common/constants'
+import { statusMap, newBookmarkIdPrefix } from '../../common/constants'
 import createName, { createTitleTag } from '../../common/create-title'
 import { addClass, removeClass } from '../../common/class'
 import isDark from '../../common/is-color-dark'
@@ -396,6 +396,23 @@ class Tab extends Component {
     window.store.openBookmarkEdit(item)
   }
 
+  saveAsSession = () => {
+    const { tab } = this.props
+    // Copy connection metadata, not passwords, private key contents or
+    // ephemeral tokens from a live session. The user reviews before saving.
+    const options = pick(tab, [
+      'title', 'type', 'host', 'username', 'user', 'port', 'url', 'path',
+      'authType', 'profile', 'privateKeyPath', 'certificatePath', 'useSshAgent',
+      'enableSsh', 'enableSftp', 'secure', 'startDirectory', 'startDirectoryLocal',
+      'fontFamily', 'fontSize', 'encode', 'description', 'color', 'icon', 'workbenchFileOnly'
+    ])
+    window.store.openBookmarkEdit({
+      ...options,
+      type: options.type === 'ssh-config' ? 'ssh' : options.type || (options.host ? 'ssh' : 'local'),
+      id: newBookmarkIdPrefix + ':' + Date.now()
+    })
+  }
+
   renderContext = () => {
     const { tabs, tabIndex, tab } = this.props
     const len = tabs.length
@@ -463,7 +480,12 @@ class Tab extends Component {
       hasSourceBookmark && {
         key: 'editBookmark',
         icon: <iconsMap.ContainerOutlined />,
-        label: e('edit') + ' ' + e('bookmarks')
+        label: window.et.workbenchDesktop ? 'Edit saved session' : e('edit') + ' ' + e('bookmarks')
+      },
+      window.et.workbenchDesktop && !hasSourceBookmark && {
+        key: 'saveAsSession',
+        icon: <iconsMap.ContainerOutlined />,
+        label: 'Save as session…'
       },
       !window.store.isMobile && {
         key: 'togglePin',
@@ -608,24 +630,24 @@ class Tab extends Component {
         title={tooltipTitle}
         placement='top'
       >
-        <div
-          className={cls}
-          draggable={dragEnabled}
-          ref={this.tabRef}
-          data-id={id}
-          onMouseEnter={config?.switchTabOnHover ? this.onMouseEnter : undefined}
-          {...dragEnabled && pick(this, [
-            'onDrag',
-            'onDragEnter',
-            'onDragExit',
-            'onDragLeave',
-            'onDragOver',
-            'onDragStart',
-            'onDrop',
-            'onDragEnd'
-          ])}
-        >
-          <Dropdown {...dropdownProps}>
+        <Dropdown {...dropdownProps}>
+          <div
+            className={cls}
+            draggable={dragEnabled}
+            ref={this.tabRef}
+            data-id={id}
+            onMouseEnter={config?.switchTabOnHover ? this.onMouseEnter : undefined}
+            {...dragEnabled && pick(this, [
+              'onDrag',
+              'onDragEnter',
+              'onDragExit',
+              'onDragLeave',
+              'onDragOver',
+              'onDragStart',
+              'onDrop',
+              'onDragEnd'
+            ])}
+          >
             <div
               className='tab-title elli'
               onPointerDownCapture={this.handlePointerDown}
@@ -648,7 +670,7 @@ class Tab extends Component {
                 )
               }
               <span className='tab-title'>
-                {!(config && config.disableTabIndex)
+                {!window.et.workbenchDesktop && !(config && config.disableTabIndex)
                   ? (
                     <span className='iblock mg1r tab-count' style={styleTag}>{tabCount}</span>
                     )
@@ -666,15 +688,15 @@ class Tab extends Component {
                 <span className='mg1r tab-title-text'>{title}</span>
               </span>
             </div>
-          </Dropdown>
-          <div className={'tab-status ' + status} />
-          {isTransporting && <div className='tab-traffic' />}
-          {terminalOnData === 'feed' && <BorderlessTableOutlined className='tab-terminal-feed' />}
-          {terminalOnData === 'password' && <LockOutlined className='tab-terminal-feed password' />}
-          {
+            <div className={'tab-status ' + status} />
+            {isTransporting && <div className='tab-traffic' />}
+            {terminalOnData === 'feed' && <BorderlessTableOutlined className='tab-terminal-feed' />}
+            {terminalOnData === 'password' && <LockOutlined className='tab-terminal-feed password' />}
+            {
             this.renderCloseIcon()
           }
-        </div>
+          </div>
+        </Dropdown>
       </Tooltip>
     )
   }

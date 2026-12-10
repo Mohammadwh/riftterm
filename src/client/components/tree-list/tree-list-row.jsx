@@ -1,4 +1,7 @@
 import { memo } from 'react'
+import { Dropdown, Modal } from 'antd'
+import { PlayCircleOutlined, EditOutlined, CopyOutlined, FolderAddOutlined, FolderOpenOutlined, DeleteOutlined, SwapOutlined, PlusOutlined } from '@ant-design/icons'
+import { defaultBookmarkGroupId } from '../../common/constants'
 import TreeExpander from './tree-expander'
 import TreeListItem from './tree-list-item'
 import TreeItemOp from './tree-item-op'
@@ -22,6 +25,9 @@ function TreeListRow (props) {
     activeItemId,
     selectedRowKey,
     staticList,
+    workbenchTree,
+    onContextRow,
+    onOpenBookmark,
     leftSidePanelWidth,
     handleExpand,
     handleUnExpand,
@@ -52,11 +58,16 @@ function TreeListRow (props) {
   const itemPath = (row.path || []).length > 1
     ? row.path.join(' / ')
     : ''
+  const groupName = item.id === defaultBookmarkGroupId && workbenchTree ? 'User sessions' : item.title
+  const fullName = isGroup ? groupName : createName(item)
+  const shortName = item.title || (item.host ? (window.store.config.hideIP ? fullName : (item.username || item.user ? (item.username || item.user) + '@' : '') + item.host) : item.path || fullName)
   const itemProps = {
     item,
     isGroup,
     parentId,
-    itemLabel: isGroup ? (item?.title || '') : createName(item),
+    itemLabel: isGroup ? (groupName || '') : workbenchTree ? shortName : fullName,
+    itemTooltip: isGroup ? groupName : fullName,
+    workbenchTree,
     itemColor: item?.color,
     itemIcon: item?.icon,
     itemDescription: item?.description,
@@ -82,24 +93,56 @@ function TreeListRow (props) {
     keyword
   }
 
+  const isDefault = item.id === defaultBookmarkGroupId
+  const menuAction = (key, label, icon, handle, extra = {}) => ({ key, label, icon, onClick: ({ domEvent }) => { domEvent.stopPropagation(); handle(domEvent) }, ...extra })
+  const confirmDelete = event => Modal.confirm({
+    title: isGroup ? 'Delete folder?' : 'Delete saved session?',
+    content: isGroup ? 'Sessions and subfolders will be moved to the parent folder.' : 'The saved connection will be removed. Open terminals will stay connected.',
+    okText: 'Delete',
+    okButtonProps: { danger: true },
+    onOk: () => del(item, event)
+  })
+  const menu = isGroup
+    ? [
+        menuAction('new', 'New session here', <PlusOutlined />, () => { window.store.currentBookmarkGroupId = item.id; window.store.onNewSsh() }),
+        menuAction('folder', 'New folder', <FolderAddOutlined />, event => addSubCat(event, item)),
+        menuAction('openAll', 'Open all sessions', <FolderOpenOutlined />, () => openAll(item)),
+        { type: 'divider' },
+        menuAction('rename', 'Edit folder', <EditOutlined />, event => editItem(event, item, true), { disabled: isDefault }),
+        menuAction('move', 'Move folder…', <SwapOutlined />, event => openMoveModal(event, item, true), { disabled: isDefault }),
+        menuAction('delete', 'Delete folder', <DeleteOutlined />, confirmDelete, { danger: true, disabled: isDefault })
+      ]
+    : [
+        menuAction('open', 'Connect', <PlayCircleOutlined />, () => onOpenBookmark(item)),
+        menuAction('edit', 'Edit session', <EditOutlined />, event => editItem(event, item, false)),
+        menuAction('duplicate', 'Duplicate session', <CopyOutlined />, event => duplicateItem(event, item)),
+        menuAction('move', 'Move to folder…', <SwapOutlined />, event => openMoveModal(event, item, false)),
+        { type: 'divider' },
+        menuAction('delete', 'Delete session', <DeleteOutlined />, confirmDelete, { danger: true })
+      ]
+  const wrapContext = node => workbenchTree
+    ? <Dropdown menu={{ items: menu }} trigger={['contextMenu']} onOpenChange={open => { if (open) onContextRow() }} classNames={{ root: 'rift-session-context' }}>{node}</Dropdown>
+    : node
   if (!isGroup) {
-    return (
+    return wrapContext(
       <div
         className={`tree-list-row${isHidden ? ' is-hidden' : ''}`}
         style={{ paddingLeft: treeIndentPx(depth) }}
       >
         <TreeListItem {...itemProps} />
-        <TreeItemOp
-          item={item}
-          isGroup={isGroup}
-          staticList={staticList}
-          del={del}
-          openAll={openAll}
-          openMoveModal={openMoveModal}
-          editItem={editItem}
-          addSubCat={addSubCat}
-          duplicateItem={duplicateItem}
-        />
+        {!workbenchTree && (
+          <TreeItemOp
+            item={item}
+            isGroup={isGroup}
+            staticList={staticList}
+            del={del}
+            openAll={openAll}
+            openMoveModal={openMoveModal}
+            editItem={editItem}
+            addSubCat={addSubCat}
+            duplicateItem={duplicateItem}
+          />
+        )}
       </div>
     )
   }
@@ -107,7 +150,7 @@ function TreeListRow (props) {
   // the group row's own left padding comes from .tree-list-row-group (the
   // expander column), so it is one step less than its content offset
   const groupPadding = treeGroupPaddingPx(depth)
-  return (
+  return wrapContext(
     <div
       className={`tree-list-row${isHidden ? ' is-hidden' : ''}`}
       style={{ paddingLeft: groupPadding }}
@@ -122,17 +165,19 @@ function TreeListRow (props) {
           onUnExpand={handleUnExpand}
         />
         <TreeListItem {...itemProps} />
-        <TreeItemOp
-          item={item}
-          isGroup={isGroup}
-          staticList={staticList}
-          del={del}
-          openAll={openAll}
-          openMoveModal={openMoveModal}
-          editItem={editItem}
-          addSubCat={addSubCat}
-          duplicateItem={duplicateItem}
-        />
+        {!workbenchTree && (
+          <TreeItemOp
+            item={item}
+            isGroup={isGroup}
+            staticList={staticList}
+            del={del}
+            openAll={openAll}
+            openMoveModal={openMoveModal}
+            editItem={editItem}
+            addSubCat={addSubCat}
+            duplicateItem={duplicateItem}
+          />
+        )}
       </div>
     </div>
   )

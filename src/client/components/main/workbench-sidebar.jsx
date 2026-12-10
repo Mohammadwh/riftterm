@@ -54,7 +54,7 @@ export default auto(function WorkbenchSidebar ({ store }) {
         </nav>
         <section className='wb-session-dock'>
           <header className='wb-dock-title'>
-            {page === 'files' ? <><FolderOpenOutlined /> <strong>SSH browser</strong></> : page === 'bookmarks' ? <><StarFilled /> <strong>User sessions</strong></> : <><HistoryOutlined /> <strong>Recent sessions</strong></>}
+            {page === 'files' ? <><FolderOpenOutlined /> <strong>SSH browser</strong></> : page === 'bookmarks' ? <><StarFilled /> <strong>Sessions</strong></> : <><HistoryOutlined /> <strong>Recent sessions</strong></>}
             <button type='button' title='New session' aria-label='New session' onClick={() => store.onNewSsh()}><PlusOutlined /></button>
           </header>
           {page === 'bookmarks' && (

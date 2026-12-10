@@ -3,7 +3,7 @@
  */
 
 import { memo } from 'react'
-import { FolderFilled, KeyOutlined, CodeOutlined, DesktopOutlined } from '@ant-design/icons'
+import { FolderFilled, KeyOutlined, CodeOutlined, DesktopOutlined, CloudOutlined, GlobalOutlined, ApiOutlined } from '@ant-design/icons'
 import { createTitleTag } from '../../common/create-title'
 import classnames from 'classnames'
 import highlight from '../common/highlight'
@@ -30,6 +30,8 @@ function areEqual (prevProps, nextProps) {
     prevProps.itemIcon === nextProps.itemIcon &&
     prevProps.itemDescription === nextProps.itemDescription &&
     prevProps.itemLabel === nextProps.itemLabel &&
+    prevProps.itemTooltip === nextProps.itemTooltip &&
+    prevProps.workbenchTree === nextProps.workbenchTree &&
     prevProps.itemPath === nextProps.itemPath
 }
 
@@ -75,7 +77,7 @@ function TreeListItem (props) {
       level2: item.level === 2
     }
   )
-  const WorkbenchIcon = item.type === 'local' ? CodeOutlined : ['rdp', 'vnc', 'spice'].includes(item.type) ? DesktopOutlined : KeyOutlined
+  const WorkbenchIcon = item.workbenchFileOnly || item.enableSsh === false ? FolderFilled : item.type === 'ftp' ? CloudOutlined : item.type === 'web' ? GlobalOutlined : item.type === 'serial' ? ApiOutlined : ['rdp', 'vnc', 'spice'].includes(item.type) ? DesktopOutlined : ['local', 'telnet'].includes(item.type) ? CodeOutlined : KeyOutlined
   const tag = isGroup ? '' : (window.et.workbenchDesktop && !item.icon ? <WorkbenchIcon className='wb-tree-icon' style={{ color: item.type === 'local' ? '#52697d' : '#b78a28' }} /> : createTitleTag(item))
   const colorTag = isGroup && item.color
     ? (
@@ -101,13 +103,11 @@ function TreeListItem (props) {
         />
         )
       : null
-  const title = isGroup
-    ? item.title
-    : props.itemLabel
+  const title = props.itemLabel
   // the ancestor path first: with the indent capped, the row's own position in
   // the tree is no longer readable from the left edge alone
   const pathPrefix = props.itemPath ? props.itemPath + ' / ' : ''
-  const titleAll = pathPrefix + title + (item.description ? ' - ' + item.description : '')
+  const titleAll = pathPrefix + (props.itemTooltip || title) + (item.description ? ' - ' + item.description : '')
   // depth marker for rows the indent cap has stopped moving right, otherwise a
   // depth-6 row and a depth-9 row look like siblings. A single narrow glyph: it
   // sits in the text line of a panel that is already short of width.
@@ -115,7 +115,7 @@ function TreeListItem (props) {
     ? <span className='tree-item-depth-mark'>›</span>
     : null
   const titleHighlight = isGroup
-    ? item.title || 'no title'
+    ? title || 'no title'
     : highlight(
       title,
       parseSearchKeywords(props.keyword).include

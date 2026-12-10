@@ -37,7 +37,7 @@ export default auto(function BookmarkSelect (props) {
   // opens on a double click. Touch devices have no double click, so the setting
   // is ignored there. This is the sidebar list only — the settings bookmarks tab
   // keeps selecting for editing on a single click.
-  const openOnDoubleClick = !!store.config.doubleClickToOpenBookmark &&
+  const openOnDoubleClick = (from === 'workbench' || !!store.config.doubleClickToOpenBookmark) &&
     !store.isTouchDevice
   const base = {
     bookmarks: bookmarks || [],
@@ -49,7 +49,8 @@ export default auto(function BookmarkSelect (props) {
     onDoubleClickItem: openOnDoubleClick ? openBookmark : undefined,
     panel: props.panel,
     listStyle,
-    staticList: from !== 'workbench'
+    staticList: from !== 'workbench',
+    workbenchTree: from === 'workbench'
   }
   const propsTree = {
     ...base,

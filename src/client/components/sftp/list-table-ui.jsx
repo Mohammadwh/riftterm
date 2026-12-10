@@ -5,7 +5,7 @@
 import { Component, createRef } from 'react'
 import { Dropdown } from 'antd'
 import FileSection from './file-item'
-import PagedList, { rowHeight } from './paged-list'
+import PagedList, { rowHeight, dockRowHeight } from './paged-list'
 import FileListTableHeader from './file-table-header'
 import {
   CheckOutlined
@@ -118,8 +118,9 @@ export default class FileListTable extends Component {
     if (index < 0) {
       content.scrollTop = 0
     } else {
-      const top = (index + Number(!!parentItem)) * rowHeight
-      if (top < content.scrollTop || top + rowHeight > content.scrollTop + content.clientHeight) {
+      const height = this.props.docked ? dockRowHeight : rowHeight
+      const top = (index + Number(!!parentItem)) * height
+      if (top < content.scrollTop || top + height > content.scrollTop + content.clientHeight) {
         content.scrollTop = top
       }
     }
@@ -409,6 +410,7 @@ export default class FileListTable extends Component {
               scrollTop={this.state.scrollTop}
               hasParent={!!this.props.parentItem}
               containerHeight={containerHeight}
+              compact={!!this.props.docked}
             />
           </div>
         </Dropdown>

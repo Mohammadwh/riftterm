@@ -7,6 +7,7 @@ import {
 import { BarChartOutlined, TranslationOutlined, DoubleRightOutlined, FunctionOutlined } from '@ant-design/icons'
 import './footer.styl'
 import { statusMap } from '../../common/constants'
+import { getRemoteMonitorTab, isRemoteShellTab } from '../remote-monitor/visibility'
 import BatchInput from './batch-input'
 import TerminalViewButton from './terminal-view-button'
 import encodes from '../bookmark-form/common/encodes'
@@ -29,7 +30,10 @@ const {
 
 export default auto(function FooterEntry (props) {
   function handleInfoPanel () {
-    window.store.toggleInfoPanel()
+    if (window.et.workbenchDesktop && isRemoteShellTab(getRemoteMonitorTab(window.store))) {
+      window.store.setConfig({ remoteMonitorBarEnabled: !window.store.config.remoteMonitorBarEnabled })
+      window.store.triggerResize()
+    } else window.store.toggleInfoPanel()
   }
 
   function batchInput (cmd, selectedTabIds) {
@@ -198,13 +202,13 @@ export default auto(function FooterEntry (props) {
     }
     const { rightPanelVisible, rightPanelTab } = props.store
     // keep the icon lit while its panel is open so it reads as "click to close"
-    const active = rightPanelVisible && rightPanelTab === 'info'
+    const active = window.et.workbenchDesktop ? !!props.store.config.remoteMonitorBarEnabled && isRemoteShellTab(getRemoteMonitorTab(props.store)) : rightPanelVisible && rightPanelTab === 'info'
     return (
       <div className='terminal-footer-unit terminal-footer-info'>
         <BarChartOutlined
           onClick={handleInfoPanel}
           className={'pointer font14 terminal-info-icon' + (active ? ' active' : '')}
-          title={e('info')}
+          title={window.et.workbenchDesktop ? 'Remote monitoring' : e('info')}
         />
       </div>
     )

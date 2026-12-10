@@ -9,7 +9,8 @@ import Term from '../terminal/terminal.jsx'
 import TermSearch from '../terminal/term-search'
 import Sftp from '../sftp/sftp-entry'
 import {
-  FullscreenOutlined
+  FullscreenOutlined,
+  BarChartOutlined
 } from '@ant-design/icons'
 import {
   Tooltip,
@@ -487,8 +488,17 @@ export default class SessionWrapper extends Component {
     if (this.usesWorkbenchDock()) {
       const active = this.props.activeTabId === id
       return createPortal(
-        <div className='wb-sftp-session' style={{ display: active ? 'block' : 'none' }}>
-          <Sftp {...exts} docked active={active} sshSftpSplitView width={Math.max(145, window.store.leftSidePanelWidth - 32)} height={Math.max(160, window.store.height - 149)} />
+        <div className='wb-sftp-session' style={{ display: active ? 'flex' : 'none' }}>
+          <div className='rift-sftp-files'>
+            <Sftp {...exts} docked active={active} sshSftpSplitView width={Math.max(145, window.store.leftSidePanelWidth - 32)} height={Math.max(85, window.store.height - 205)} />
+          </div>
+          <div className='rift-sftp-footer'>
+            <button type='button' className='rift-monitor-toggle' title='Remote monitoring' aria-pressed={!!window.store.config.remoteMonitorBarEnabled} disabled={!isRemoteShellTab(this.props.tab)} onClick={() => { window.store.setConfig({ remoteMonitorBarEnabled: !window.store.config.remoteMonitorBarEnabled }); window.store.triggerResize() }}>
+              <BarChartOutlined /> Remote monitoring
+              <span className='rift-monitor-led' />
+            </button>
+            <label><input type='checkbox' checked={sftpPathFollowSsh} onChange={() => this.toggleCheckSftpPathFollowSsh()} /> Follow terminal folder</label>
+          </div>
         </div>,
         workbenchSftpDock,
         id
