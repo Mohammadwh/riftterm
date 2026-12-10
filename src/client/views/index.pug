@@ -6,6 +6,7 @@ html
     meta(http-equiv='x-ua-compatible' content='IE=edge')
     meta(name='viewport', content='width=device-width, initial-scale=1, shrink-to-fit=no')
     title #{siteName}
+    link(rel='icon', type='image/png', href='images/riftterm.png')
     style.
       body {
         background: #000;
@@ -21,11 +22,20 @@ html
         justify-content: center;
         align-items: center;
       }
-      .electerm-logo-bg {
-        background: transparent 50% 50% no-repeat url("./images/electerm-watermark.png");
-        /* the watermark is 766 x 266; without a size it is cropped on narrow
-           panes (mobile), so scale it down to fit the pane width instead */
-        background-size: min(100%, 766px) auto;
+      .rift-startup-logo {
+        width: 84px;
+        height: 84px;
+        object-fit: contain;
+      }
+      .rift-startup-name {
+        color: #e4e9ef;
+        font: 600 22px 'Noto Sans', Arial, sans-serif;
+        margin: 14px 0 4px;
+        letter-spacing: 1px;
+      }
+      .rift-startup-note {
+        color: #93a2b3;
+        font: 12px 'Noto Sans', Arial, sans-serif;
       }
       .morph-shape {
         background: linear-gradient(45deg, #08c 0%, #09c 100%);
@@ -52,8 +62,9 @@ html
       style(id='custom-css').
     #container
     #content-loading
-      .morph-shape.iblock.pd3
-        img.iblock.logo-filter(src=siteName === 'RiftTerm' ? 'images/riftterm.png' : 'images/electerm.png', alt='', height=80)
+      img.rift-startup-logo(src='images/riftterm.png', alt='RiftTerm', width=84, height=84)
+      .rift-startup-name RiftTerm
+      .rift-startup-note Loading workspace…
     script.
       window.et = !{JSON.stringify(_global)}
     - var url = '/src/client/entry/basic.js'

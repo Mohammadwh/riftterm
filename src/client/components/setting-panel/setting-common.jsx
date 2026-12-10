@@ -91,7 +91,7 @@ export default function commonGroups ({ config, store, save }) {
           )
         },
         { key: 'initDefaultTabOnStart', hidden: config.restoreSessionOnStart },
-        'checkUpdateOnStart', !window.et.workbenchDesktop && 'allowMultiInstance', 'confirmBeforeExit'
+        !window.et.workbenchDesktop && 'checkUpdateOnStart', !window.et.workbenchDesktop && 'allowMultiInstance', 'confirmBeforeExit'
       ]
     },
     {
@@ -124,7 +124,7 @@ export default function commonGroups ({ config, store, save }) {
       title: e('settingsPrivacy'),
       rows: [
         'hideIP', 'disableConnectionHistory', 'disableTransferHistory',
-        desktop && { key: 'loginPassword', render: props => <LoginPassword id={props.id} /> }
+        desktop && (!window.et.workbenchDesktop || window.pre.requireAuth) && { key: 'loginPassword', render: props => <LoginPassword id={props.id} /> }
       ]
     },
     {

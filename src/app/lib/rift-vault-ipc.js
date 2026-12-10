@@ -21,7 +21,7 @@ function parent () {
   return win
 }
 exports.riftVerifyMaster = password => operation(() => vault.verify(password))
-exports.riftChangeMaster = (current, password, confirmation) => operation(() => vault.change(current, password, confirmation))
+exports.riftChangeMaster = (current, password, confirmation) => operation(() => vault.change(current, password, confirmation, require('./rift-system-key')))
 exports.riftExportBackup = (kind, payload, master, password, confirmation) => operation(async () => {
   const title = kindName(kind)
   await vault.verify(master)

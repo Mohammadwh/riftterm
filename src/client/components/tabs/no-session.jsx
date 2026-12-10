@@ -37,7 +37,7 @@ export default function NoSessionPanel ({ height, onNewTab, onNewSsh, batch }) {
       )
     : null
   return (
-    <div className='no-sessions electerm-logo-bg' {...props}>
+    <div className='no-sessions' {...props}>
       <h1 className='workbench-home-heading'>Remote access workspace</h1>
       <p className='workbench-home-description'>Connect to a server, open a local terminal or resume a recent session.</p>
       <div className='no-session-btns workbench-home-actions'>

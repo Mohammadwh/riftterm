@@ -2,7 +2,7 @@
  * multi language support
  */
 
-const { isDev, defaultLang } = require('../common/runtime-constants')
+const { isDev, defaultLang, packInfo } = require('../common/runtime-constants')
 const { resolve } = require('path')
 
 function getOsLocale () {
@@ -36,7 +36,9 @@ async function loadLocales () {
         id: fileName.replace('.js', ''),
         name: lang.name,
         reg: lang.match,
-        lang: lang.lang
+        lang: packInfo.productName === 'RiftTerm'
+          ? Object.fromEntries(Object.entries(lang.lang).map(([key, value]) => [key, typeof value === 'string' && !/https?:|cloud|sponsor|upstream/i.test(key + ' ' + value) ? value.replace(/\bElecterm\b/gi, 'RiftTerm') : value]))
+          : lang.lang
       }
     })
   const langMap = langs.reduce((prev, l) => {

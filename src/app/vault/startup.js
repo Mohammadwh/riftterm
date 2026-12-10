@@ -16,6 +16,15 @@ window.riftMaster.status().then(status => {
     password.minLength = 12
     submit.textContent = 'Create & unlock'
   }
+  if (status.systemAvailable) {
+    document.getElementById('description').textContent = setup
+      ? 'Choose your master password once. The system keyring will unlock saved sessions on this device. Password management still requires your master password.'
+      : 'Enter your existing master password once to enable automatic startup unlock using the system keyring.'
+  } else {
+    document.getElementById('description').textContent = setup
+      ? 'Choose a master password to protect saved sessions and passwords. The secure system keyring is unavailable, so startup will require this password.'
+      : 'The secure system keyring cannot unlock this profile. Enter your master password to continue.'
+  }
   password.focus()
 }).catch(() => { error.textContent = 'Could not initialize the vault.' })
 form.addEventListener('submit', async event => {

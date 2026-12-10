@@ -69,7 +69,7 @@ export default function DeepLinkControl () {
 
     return (
       <div>
-        <div className='pd1b'>{e('registerDeepLink')} · electerm</div>
+        <div className='pd1b'>{e('registerDeepLink')} · {window.et.workbenchDesktop ? 'RiftTerm' : 'electerm'}</div>
         <Space size='small' wrap>
           {protocols.map(protocol => {
             const registered = registrationStatus?.[protocol]
@@ -79,7 +79,7 @@ export default function DeepLinkControl () {
                 icon={registered === undefined ? undefined : (registered ? <CheckCircleOutlined /> : <CloseCircleOutlined />)}
                 color={registered ? 'success' : 'default'}
               >
-                {protocol}://
+                {window.et.workbenchDesktop && protocol === 'electerm' ? 'Legacy app link' : protocol + '://'}
               </Tag>
             )
           })}

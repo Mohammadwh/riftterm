@@ -17,7 +17,7 @@ let mcpLaunch
 function exitWithMcpError (message) {
   console.error(message)
   try {
-    dialog.showErrorBox('Electerm — MCP', message)
+    dialog.showErrorBox((packInfo.productName || 'Electerm') + ' — MCP', message)
   } finally {
     app.exit(1)
   }
@@ -71,19 +71,19 @@ ${commandName} -tp "telnet" -opts '{"host":"192.168.1.1","port":21","username":"
 
 ### Environment variables:
 - DATA_PATH:
-DATA_PATH=/custom/path/to/electerm-data electerm
+DATA_PATH=/custom/path/to/app-data ${commandName}
 
 - NO_PROXY_SERVER:
-NO_PROXY_SERVER=1 electerm
+NO_PROXY_SERVER=1 ${commandName}
 
 - PROXY_BYPASS_LIST:
-PROXY_BYPASS_LIST="127.0.0.1, 127.0.0.1" electerm
+PROXY_BYPASS_LIST="127.0.0.1, 127.0.0.1" ${commandName}
 
 - PROXY_PAC_URL:
-PROXY_PAC_URL="http://proxy.example.com/pac" electerm
+PROXY_PAC_URL="http://proxy.example.com/pac" ${commandName}
 
 - PROXY_SERVER:
-PROXY_SERVER="socks5://127.0.0.1:1080" electerm
+PROXY_SERVER="socks5://127.0.0.1:1080" ${commandName}
 `)
     .option('-t, --title [Tab Name]', 'Specify the title of the new tab')
     .option('-l, --user <user>', 'specify a login name')

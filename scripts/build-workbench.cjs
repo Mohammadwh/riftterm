@@ -20,7 +20,20 @@ run(path.join(modules, 'vite/bin/vite.js'), ['build', '--config', './conf.js'], 
 run(path.join(root, 'src/build/bin/copy.js'), [])
 run(path.join(root, 'src/build/bin/pug.js'), [])
 fs.cpSync(path.join(root, 'src/app'), target, { recursive: true })
-const manifest = { ...pkg, name: 'electerm-workbench', productName: 'RiftTerm', main: 'workbench-entry.js' }
+const repository = 'https://github.com/Mohammadwh/electerm-workbench'
+const manifest = {
+  ...pkg,
+  // Keep the historical internal identifier for the OS keyring and profile.
+  name: 'electerm-workbench',
+  productName: 'RiftTerm',
+  main: 'workbench-entry.js',
+  description: 'RiftTerm — remote access, terminals and file transfers',
+  homepage: repository,
+  repository: { type: 'git', url: repository + '.git' },
+  bugs: { url: repository + '/issues' },
+  releases: repository + '/releases',
+  docsLink: repository + '/blob/main/docs/workbench-design.md'
+}
 delete manifest.scripts
 delete manifest.devDependencies
 fs.writeFileSync(path.join(target, 'package.json'), JSON.stringify(manifest, null, 2) + '\n')
@@ -33,10 +46,13 @@ try {
 }
 const images = path.join(assets, 'images')
 fs.mkdirSync(images, { recursive: true })
-fs.cpSync(path.join(modules, '@electerm/electerm-resource/res/imgs'), images, { recursive: true })
 fs.copyFileSync(path.join(root, 'src/brand/riftterm.png'), path.join(images, 'riftterm.png'))
-const tray = path.join(images, 'electerm-tray.png')
-if (!fs.existsSync(tray)) fs.copyFileSync(path.join(images, 'electerm-round-128x128.png'), tray)
+fs.copyFileSync(path.join(root, 'src/brand/riftterm.svg'), path.join(images, 'riftterm.svg'))
+// Old logo assets may remain when rebuilding an existing work directory.
+for (const name of ['electerm.png', 'electerm.svg', 'electerm-round-128x128.png', 'electerm-watermark.png', 'electerm-tray.png']) {
+  fs.rmSync(path.join(images, name), { force: true })
+}
+fs.copyFileSync(path.join(root, 'LICENSE'), path.join(target, 'LICENSE'))
 for (const name of ['index.html', 'js/electerm-' + pkg.version + '.js', 'css/style-' + pkg.version + '.css']) {
   if (!fs.statSync(path.join(assets, name)).size) throw new Error('Empty asset: ' + name)
 }

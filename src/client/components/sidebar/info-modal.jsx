@@ -103,7 +103,7 @@ export default auto(function InfoModal ({ installSrc, upgradeInfo, infoModalTab,
     ? [
         { icon: <GithubOutlined />, title: 'RiftTerm source', to: 'https://github.com/Mohammadwh/electerm-workbench' },
         { icon: <AlignLeftOutlined />, title: 'Project documentation', to: 'https://github.com/Mohammadwh/electerm-workbench/blob/main/docs/workbench-design.md' },
-        { icon: <InfoCircleOutlined />, title: 'Upstream project and MIT license', to: 'https://github.com/electerm/electerm' }
+        { icon: <InfoCircleOutlined />, title: 'Open-source licenses and credits', to: 'https://github.com/Mohammadwh/electerm-workbench/blob/main/LICENSE' }
       ]
     : upstreamRows
   const { checkingRemoteVersion, upgrading, noUpdateMessage, noUpdateMessageExpires } = upgradeInfo
@@ -120,7 +120,7 @@ export default auto(function InfoModal ({ installSrc, upgradeInfo, infoModalTab,
               </span>
               <small>{version}</small>
             </div>
-            <p>{isRiftTerm ? 'RiftTerm — remote access, terminals and file transfers. Built on the MIT-licensed Electerm engine.' : e('desc')}</p>
+            <p>{isRiftTerm ? 'RiftTerm — remote access, terminals and file transfers.' : e('desc')}</p>
             <div className='info-meta'>
               <RunningTime />
               {installSrc && <span><InfoCircleOutlined /> {installSrc}</span>}

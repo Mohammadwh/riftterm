@@ -3,9 +3,7 @@
  */
 import { isMacJs } from './platform.js'
 import { defaultThemeId, defaultThemeLightId } from './theme-defaults.js'
-import logoPath1Ref from '@electerm/electerm-resource/res/imgs/electerm-round-128x128.png'
-import logoPath2Ref from '@electerm/electerm-resource/res/imgs/electerm.png'
-import logoPath3Ref from '@electerm/electerm-resource/res/imgs/electerm-watermark.png'
+import riftLogo from '../../brand/riftterm.png'
 export const packInfo = typeof window.et.packInfo === 'undefined' ? window.pre.packInfo : window.et.packInfo
 const buildConst = (props) => {
   return props.reduce((prev, key) => {
@@ -16,9 +14,9 @@ const buildConst = (props) => {
   }, {})
 }
 
-export const logoPath1 = window.et.workbenchDesktop ? 'images/riftterm.png' : logoPath1Ref.replace(/^\//, '') + '?ver=' + packInfo.version
-export const logoPath2 = window.et.workbenchDesktop ? 'images/riftterm.png' : logoPath2Ref.replace(/^\//, '') + '?ver=' + packInfo.version
-export const logoPath3 = logoPath3Ref.replace(/^\//, '') + '?ver=' + packInfo.version
+export const logoPath1 = riftLogo.replace(/^\//, '') + '?ver=' + packInfo.version
+export const logoPath2 = logoPath1
+export const logoPath3 = logoPath1
 export const maxEditFileSize = 1024 * 3000
 export const defaultBookmarkGroupId = 'default'
 export const newBookmarkIdPrefix = 'new-bookmark'

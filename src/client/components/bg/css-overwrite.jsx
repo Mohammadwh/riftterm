@@ -157,7 +157,7 @@ async function createGlobalStyle (props) {
     // the pane width, while leaving the desktop rendering (= natural size)
     // untouched.
     return '#container .session-batch-active .xterm-screen::before {' +
-    'background-image: url("./images/electerm-watermark.png");' +
+    'background-image: url("./images/riftterm.png");' +
     `background-size: min(100%, ${watermarkWidth}px) auto;` +
     '}'
   }

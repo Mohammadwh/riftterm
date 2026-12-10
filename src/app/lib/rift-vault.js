@@ -1,7 +1,7 @@
 // Master-password protected storage for the RiftTerm desktop profile.
 const fs = require('node:fs')
 const path = require('node:path')
-const { randomBytes, randomUUID, scrypt, createCipheriv, createDecipheriv, timingSafeEqual } = require('node:crypto')
+const { randomBytes, randomUUID, scrypt, createCipheriv, createDecipheriv, timingSafeEqual, createHash } = require('node:crypto')
 const { promisify } = require('node:util')
 
 const derive = promisify(scrypt)
@@ -85,6 +85,23 @@ function readEnvelope (filename) {
   if (!stat.isFile() || stat.size > MAX_BYTES * 2) throw new Error('Invalid encrypted file size.')
   try { return JSON.parse(fs.readFileSync(filename, 'utf8')) } catch { throw new Error('Invalid encrypted file.') }
 }
+// Bind the OS-protected key to the exact master-password envelope. A stale
+// or corrupted system wrap is never accepted as a replacement vault key.
+function masterBinding (envelope) {
+  return createHash('sha256').update(JSON.stringify([
+    envelope.format, envelope.version, envelope.kdf, envelope.salt,
+    envelope.iv, envelope.tag, envelope.ciphertext
+  ])).digest('hex')
+}
+
+function systemWrap (protector, key, envelope) {
+  if (!protector?.available()) throw new Error('Secure system keyring is unavailable.')
+  return {
+    version: 1,
+    ciphertext: protector.seal(JSON.stringify({ binding: masterBinding(envelope), key: key.toString('base64') }))
+  }
+}
+
 class RiftVault {
   constructor (filename) {
     this.filename = filename
@@ -123,6 +140,35 @@ class RiftVault {
     })
   }
 
+  async enableSystemUnlock (protector) {
+    return this.exclusive(async () => {
+      if (!this.key || !protector?.available()) return false
+      const envelope = readEnvelope(this.filename)
+      const systemUnlock = systemWrap(protector, this.key, envelope)
+      atomicWrite(this.filename, { ...envelope, systemUnlock })
+      return true
+    })
+  }
+
+  async unlockWithSystem (protector) {
+    return this.exclusive(async () => {
+      if (!this.exists() || !protector?.available()) return false
+      let key
+      try {
+        const envelope = readEnvelope(this.filename)
+        if (envelope.format !== MASTER_KIND || envelope.version !== 1 || envelope.kdf !== 'scrypt-131072-8-1' || envelope.systemUnlock?.version !== 1) return false
+        const data = JSON.parse(protector.open(envelope.systemUnlock.ciphertext))
+        if (data.binding !== masterBinding(envelope)) return false
+        key = fromBase64(data.key, 32)
+        this.key?.fill(0)
+        this.key = Buffer.from(key)
+        return true
+      } catch {
+        return false
+      } finally { key?.fill(0) }
+    })
+  }
+
   async verify (password) {
     return this.exclusive(async () => {
       const key = await unwrap(password, readEnvelope(this.filename), MASTER_KIND)
@@ -133,14 +179,19 @@ class RiftVault {
     })
   }
 
-  async change (current, password, confirmation) {
+  async change (current, password, confirmation, protector) {
     return this.exclusive(async () => {
       if (password !== confirmation) throw new Error('Passwords do not match.')
       validatePassword(password, true)
       const key = await unwrap(current, readEnvelope(this.filename), MASTER_KIND)
       try {
         if (!this.key || key.length !== 32 || !timingSafeEqual(key, this.key)) throw new Error('Master password verification failed.')
-        atomicWrite(this.filename, await wrap(password, key, MASTER_KIND))
+        const previous = readEnvelope(this.filename)
+        const envelope = await wrap(password, key, MASTER_KIND)
+        if (previous.systemUnlock && protector?.available()) {
+          try { envelope.systemUnlock = systemWrap(protector, key, envelope) } catch {}
+        }
+        atomicWrite(this.filename, envelope)
         return true
       } finally { key.fill(0) }
     })

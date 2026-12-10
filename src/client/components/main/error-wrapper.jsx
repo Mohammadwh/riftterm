@@ -77,6 +77,16 @@ export default class ErrorBoundary extends React.PureComponent {
   }
 
   renderTroubleShoot = () => {
+    if (window.et.workbenchDesktop) {
+      return (
+        <div className='pd1y wordbreak'>
+          <h2>RiftTerm troubleshooting</h2>
+          <p>Restart RiftTerm using <code>riftterm</code>. Keep your encrypted profile and master-key file intact; do not delete the database.</p>
+          <p>See the project documentation or report this error.</p>
+          {this.renderContacts()}
+        </div>
+      )
+    }
     if (window.et.isWebApp) {
       return this.renderContacts()
     }
@@ -108,6 +118,7 @@ export default class ErrorBoundary extends React.PureComponent {
       }
     } = packInfo
     const bugUrl = `${bugReportLink}/new/choose`
+    if (window.et.workbenchDesktop) return <Link to={bugUrl}>Report a RiftTerm issue</Link>
     return (
       <>
         <div className='pd1b'>

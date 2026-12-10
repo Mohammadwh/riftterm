@@ -11,6 +11,7 @@ const globalState = require('./glob-state')
 
 function buildMenu () {
   const e = globalState.get('translate')
+  const isRiftTerm = packInfo.productName === 'RiftTerm'
 
   const template = [
     {
@@ -148,24 +149,26 @@ function buildMenu () {
             globalState.get('win').webContents.send('open-about', null)
           }
         },
-        {
-          label: e('checkUpdate'),
-          click () {
-            globalState.get('win').webContents.send('checkupdate', null)
-          }
-        },
+        ...(!isRiftTerm
+          ? [{
+              label: e('checkUpdate'),
+              click () {
+                globalState.get('win').webContents.send('checkupdate', null)
+              }
+            }]
+          : []),
         {
           label: e('reportIssue'),
           click () {
             shell
-              .openExternal('https://github.com/electerm/electerm/issues/new')
+              .openExternal(packInfo.bugs.url + '/new')
           }
         },
         {
           label: 'github',
           click () {
             shell
-              .openExternal('https://github.com/electerm/electerm')
+              .openExternal(isRiftTerm ? packInfo.homepage : 'https://github.com/electerm/electerm')
           }
         },
         {

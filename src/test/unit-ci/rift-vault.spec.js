@@ -140,3 +140,58 @@ test('RiftTerm password imports match account identity and session exports omit 
   assert.equal(previewPasswordImport(store, { version: 1, passwords: rows }).skipped, 1)
   assert.equal(changeStoredPassword(store, rows[0], 'unrelated-fixture'), false)
 })
+
+test('system unlock is optional, bound to the master envelope and retained after password change', async () => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'rift-system-key-test-'))
+  const filename = path.join(temp, 'master.json')
+  const master = 'fixture-original-master'
+  const replacement = 'fixture-replacement-master'
+  // Opaque handles model a separate secure OS store for the unit test.
+  const secrets = new Map()
+  let available = true
+  const protector = {
+    available: () => available,
+    seal: value => {
+      const token = require('node:crypto').randomUUID()
+      secrets.set(token, value)
+      return token
+    },
+    open: token => {
+      if (!secrets.has(token)) throw new Error('Missing secure key')
+      return secrets.get(token)
+    }
+  }
+  const vault = new RiftVault(filename)
+  try {
+    await vault.initialize(master, master)
+    const ciphertext = vault.encrypt('fixture-only-secret', 'row')
+    vault.clear()
+    assert.equal(await vault.unlockWithSystem(protector), false)
+    await vault.unlock(master)
+    assert.equal(await vault.enableSystemUnlock(protector), true)
+    vault.clear()
+    available = false
+    assert.equal(await vault.unlockWithSystem(protector), false)
+    assert.throws(() => vault.decrypt(ciphertext, 'row'))
+    available = true
+    assert.equal(await vault.unlockWithSystem(protector), true)
+    assert.equal(vault.decrypt(ciphertext, 'row'), 'fixture-only-secret')
+    await assert.rejects(vault.verify('wrong-fixture-master'))
+    assert.equal(await vault.verify(master), true)
+    const old = JSON.parse(fs.readFileSync(filename, 'utf8'))
+    await vault.change(master, replacement, replacement, protector)
+    const current = JSON.parse(fs.readFileSync(filename, 'utf8'))
+    vault.clear()
+    assert.equal(await vault.unlockWithSystem(protector), true)
+    await assert.rejects(vault.verify(master))
+    assert.equal(await vault.verify(replacement), true)
+    vault.clear()
+    fs.writeFileSync(filename, JSON.stringify({ ...current, systemUnlock: old.systemUnlock }))
+    assert.equal(await vault.unlockWithSystem(protector), false)
+    await vault.unlock(replacement)
+    assert.equal(vault.decrypt(ciphertext, 'row'), 'fixture-only-secret')
+  } finally {
+    vault.clear()
+    fs.rmSync(temp, { recursive: true, force: true })
+  }
+})
