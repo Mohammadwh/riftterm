@@ -26,6 +26,7 @@ const pickFields = (fields, names) => names.map(name => fields.find(field => fie
 function workbenchSshConfig (config, fileOnly = false) {
   const basic = pickFields(sshAuthFields, ['host', 'username', 'port', 'authType', '__auth__', 'useSshAgent', 'isMFA', 'usePasswordManager', 'type'])
   const session = pickFields(sshAuthFields, ['category', 'title', 'description'])
+  session.push({ type: 'switch', name: 'riftNeverSavePassword', label: 'Never offer to save this SSH password', valuePropName: 'checked' })
   const directory = pickFields(sshAuthFields, ['startDirectory', 'startDirectoryLocal'])
   const browser = [...pickFields(sshSettings, ['enableSsh', 'enableSftp']), ...directory]
   const used = new Set([...basic, ...session, ...directory].map(field => field.name))

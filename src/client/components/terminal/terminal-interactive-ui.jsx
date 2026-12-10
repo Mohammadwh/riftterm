@@ -30,7 +30,7 @@ export default function TermInteractiveUI ({
   useEffect(() => {
     if (!inlinePassword) return
     window.store.changeActiveTabId(opts.tabId)
-    setHost(document.querySelector('.session-' + CSS.escape(opts.tabId)))
+    setHost(document.querySelector('.session-' + window.CSS.escape(opts.tabId)))
   }, [inlinePassword, opts.tabId])
   useEffect(() => { if (host) inputRef.current?.focus() }, [host])
 

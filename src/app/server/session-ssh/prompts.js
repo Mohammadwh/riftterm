@@ -43,6 +43,7 @@ function credentialPrompt (name, prompt, echo = false) {
 async function askAccountPassword (session, target, username, bookmarkEndpoint, owner, acceptedDiscoveredKey) {
   const prompt = credentialPrompt(`password for ${username}@${target.host}`, 'password')
   const { bookmarkPasswordRequest, isMFA, interactiveValues } = session.initOptions
+  if (process.env.RIFTTERM_VAULT === '1' && bookmarkEndpoint && !isMFA && !interactiveValues) prompt.riftAccountPassword = true
   const id = generate()
   if (bookmarkEndpoint && username && bookmarkPasswordRequest && !isMFA && !interactiveValues) {
     prompt.bookmarkPasswordRequest = bookmarkPasswordRequest
