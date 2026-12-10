@@ -89,16 +89,18 @@ function TreeListItem (props) {
     : null
   // a group shows its icon when it has one, and its colour square otherwise;
   // bookmarks go through createTitleTag above
-  const groupTag = isGroup && window.et.workbenchDesktop && !item.icon ? <FolderFilled className='wb-tree-icon' style={{ color: '#d3a33c' }} /> : isGroup && (item.icon || item.color)
-    ? (
-      <ItemIcon
-        icon={item.icon}
-        color={item.color}
-        size={12}
-        fallback={colorTag}
-      />
-      )
-    : null
+  const groupTag = isGroup && window.et.workbenchDesktop && !item.icon
+    ? <FolderFilled className='wb-tree-icon' style={{ color: '#d3a33c' }} />
+    : isGroup && (item.icon || item.color)
+      ? (
+        <ItemIcon
+          icon={item.icon}
+          color={item.color}
+          size={12}
+          fallback={colorTag}
+        />
+        )
+      : null
   const title = isGroup
     ? item.title
     : props.itemLabel

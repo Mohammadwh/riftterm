@@ -14,6 +14,9 @@ export default auto(function WorkbenchHome ({ onNewTab, onNewSsh, batch }) {
     window.openTabBatch = batch
     store.onSelectHistory(item.tab)
   }
+  const entries = search ? matches : recent
+  const title = search ? 'Search results' : 'Recent sessions'
+  const empty = search ? 'No matching saved sessions.' : 'New connections will appear here. Use the session tree on the left to get started.'
   return (
     <div className='no-sessions wb-home' aria-label='Workbench home'>
       <div className='wb-home-center'>
@@ -29,14 +32,19 @@ export default auto(function WorkbenchHome ({ onNewTab, onNewSsh, batch }) {
           <SearchOutlined />
           <input type='search' aria-label='Find saved session' placeholder='Find existing session or server name...' value={query} onChange={event => setQuery(event.target.value)} />
         </form>
-        {search
-          ? <section className='wb-recent'><h2>Search results</h2>{matches.length ? <div className='wb-recent-grid'>{matches.map(item => <button key={item.id} title={createTitle(item)} onClick={() => openSaved(item.id)}><KeyOutlined /><span>{createTitle(item)}</span></button>)}</div> : <p>No matching saved sessions.</p>}</section>
-          : <section className='wb-recent'>
-            <h2><HistoryOutlined /> Recent sessions</h2>
-            {recent.length
-              ? <div className='wb-recent-grid'>{recent.map(item => <button key={item.id} title={createTitle(item.tab)} onClick={() => openRecent(item)}><KeyOutlined /><span>{createTitle(item.tab)}</span></button>)}</div>
-              : <p>New connections will appear here. Use the session tree on the left to get started.</p>}
-          </section>}
+        <section className='wb-recent'>
+          <h2>{!search && <HistoryOutlined />} {title}</h2>
+          {entries.length
+            ? (
+              <div className='wb-recent-grid'>
+                {entries.map(item => {
+                  const name = createTitle(search ? item : item.tab)
+                  return <button key={item.id} title={name} onClick={() => search ? openSaved(item.id) : openRecent(item)}><KeyOutlined /><span>{name}</span></button>
+                })}
+              </div>
+              )
+            : <p>{empty}</p>}
+        </section>
       </div>
       <div className='wb-home-footer'>SSH · SFTP · RDP · VNC · Local terminals</div>
     </div>

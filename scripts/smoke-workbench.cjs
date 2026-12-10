@@ -49,7 +49,7 @@ app.on('browser-window-created', (_event, win) => {
       const fixtureVisible = await win.webContents.executeJavaScript("document.querySelector('.wb-dock-content').innerText.includes('Workbench test session')")
       console.log('SAVED_SESSION_VISIBLE', fixtureVisible)
       if (!fixtureVisible) throw new Error('Saved session missing from tree')
-      await win.webContents.executeJavaScript(`(() => { const i = document.querySelector('.wb-home-search input'); const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; setter.call(i, 'Workbench test'); i.dispatchEvent(new Event('input', { bubbles: true })); })()`)
+      await win.webContents.executeJavaScript('(() => { const i = document.querySelector(\'.wb-home-search input\'); const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, \'value\').set; setter.call(i, \'Workbench test\'); i.dispatchEvent(new Event(\'input\', { bubbles: true })); })()')
       await pause(300)
       const searchVisible = await win.webContents.executeJavaScript("document.querySelector('.wb-recent').innerText.includes('Workbench test session')")
       console.log('HOME_SEARCH', searchVisible)
