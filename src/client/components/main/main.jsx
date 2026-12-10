@@ -1,6 +1,7 @@
 import { auto } from 'manate/react'
 import { lazy, Suspense, useEffect } from 'react'
-import WorkbenchToolbar from "./workbench-toolbar"
+import WorkbenchToolbar from './workbench-toolbar'
+import WorkbenchSidebar from './workbench-sidebar'
 import Layout from '../layout/layout'
 import FileInfoModal from '../sftp/file-info-modal'
 import FileCompareModal from '../sftp/file-compare-modal'
@@ -108,6 +109,18 @@ export default auto(function Index (props) {
     store.checkPendingVvFile()
   }, [])
 
+  useEffect(() => {
+    if (!window.et.workbenchDesktop) return
+    const syncViewport = () => props.store.storeAssign({
+      innerWidth: window.innerWidth,
+      height: window.innerHeight,
+      isMobile: false
+    })
+    syncViewport()
+    window.addEventListener('resize', syncViewport)
+    return () => window.removeEventListener('resize', syncViewport)
+  }, [])
+
   // Track the actual input modality rather than a static capability probe:
   // a touch-capable laptop is a mouse machine until a real touch happens,
   // and a tablet stays touch even though it can also pair a mouse. Stored in
@@ -158,7 +171,7 @@ export default auto(function Index (props) {
   const remoteMonitorBarVisible = isRemoteMonitorBarVisible(store)
   const cls = classnames({
     loaded: configLoaded,
-    'workbench-desktop': !store.isMobile,
+    'workbench-desktop': !!window.et.workbenchDesktop,
     'not-webapp': !window.et.isWebApp,
     // the frame is the system one (macOS traffic lights, Linux/Windows title
     // bar). Also true in Windows WCO mode, where the caption buttons are drawn
@@ -193,6 +206,7 @@ export default auto(function Index (props) {
     className: cls,
     style: {
       '--tabs-height': store.tabsHeight + 'px',
+      '--wb-side-width': store.leftSidePanelWidth + 'px',
       '--left-side-bar-width': store.leftSideBarWidth + 'px',
       '--footer-stack-height': `${footerHeight + (remoteMonitorBarVisible ? remoteMonitorBarHeight : 0)}px`
     }
@@ -355,8 +369,14 @@ export default auto(function Index (props) {
         <div
           id='outside-context'
         >
-          {!store.isMobile && !fullscreen && <WorkbenchToolbar store={store} />}
-          <Sidebar {...sidebarProps} />
+          {window.et.workbenchDesktop
+            ? (
+              <>
+                <WorkbenchToolbar store={store} />
+                <WorkbenchSidebar store={store} />
+              </>
+              )
+            : <Sidebar {...sidebarProps} />}
           <Layout
             store={store}
           />

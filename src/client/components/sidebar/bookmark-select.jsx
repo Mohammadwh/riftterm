@@ -49,7 +49,7 @@ export default auto(function BookmarkSelect (props) {
     onDoubleClickItem: openOnDoubleClick ? openBookmark : undefined,
     panel: props.panel,
     listStyle,
-    staticList: true
+    staticList: from !== 'workbench'
   }
   const propsTree = {
     ...base,

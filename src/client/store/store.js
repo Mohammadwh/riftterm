@@ -73,7 +73,7 @@ class Store {
     if (store.isMobile) {
       return store.innerWidth
     }
-    return store._leftSidePanelWidth
+    return window.et.workbenchDesktop ? Math.min(Math.max(180, store.innerWidth - 350), store._leftSidePanelWidth) : store._leftSidePanelWidth
   }
 
   // width of the far-left icon bar (the ~43px vertical strip with the menu
@@ -82,7 +82,7 @@ class Store {
   // every platform: sidebarWidth when open, 0 when hidden.
   get leftSideBarWidth () {
     const { store } = window
-    return store._leftSideBarOpen ? sidebarWidth : 0
+    return !window.et.workbenchDesktop && store._leftSideBarOpen ? sidebarWidth : 0
   }
 
   // Same as leftSidePanelWidth: full-screen drawer on mobile, width not

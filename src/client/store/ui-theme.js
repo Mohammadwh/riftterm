@@ -6,7 +6,8 @@ import {
   settingMap
 } from '../common/constants'
 import {
-  defaultTheme
+  defaultTheme,
+  defaultThemeLight
 } from '../common/theme-defaults'
 
 import copy from 'json-deep-copy'
@@ -14,6 +15,9 @@ import copy from 'json-deep-copy'
 export default Store => {
   Store.prototype.getUiThemeConfig = function () {
     const { store } = window
+    if (window.et.workbenchDesktop && (!store.config.theme || store.config.theme === 'default')) {
+      return { ...defaultThemeLight().uiThemeConfig, main: '#f6f7f9', 'main-dark': '#e6ebf0', 'main-light': '#ffffff', text: '#263545', 'text-light': '#174c80', 'text-dark': '#63778a', primary: '#286ca7' }
+    }
     const theme = store.getSidebarList(settingMap.terminalThemes)
       .find(d => d.id === store.config.theme)
     return theme && theme.uiThemeConfig

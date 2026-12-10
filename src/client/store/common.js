@@ -89,10 +89,13 @@ export default Store => {
   }
 
   Store.prototype.onResize = debounce(async function () {
+    if (window.et.workbenchDesktop) {
+      window.store.storeAssign({ height: window.innerHeight, innerWidth: window.innerWidth, isMobile: false })
+    }
     const { width, height } = await window.pre.runGlobalAsync('getScreenSize')
     const isMaximized = window.pre.runSync('isMaximized')
     const w = window.innerWidth
-    const isMobile = w <= mobileBreakpoint
+    const isMobile = !window.et.workbenchDesktop && w <= mobileBreakpoint
     const update = {
       height: window.innerHeight,
       innerWidth: w,

@@ -47,7 +47,8 @@ export default Store => {
   Store.prototype.getThemeConfig = function () {
     const { store } = window
     const all = store.getSidebarList(settingMap.terminalThemes)
-    return (all.find(d => d.id === store.config.theme) || {}).themeConfig || {}
+    const config = (all.find(d => d.id === store.config.theme) || {}).themeConfig || {}
+    return window.et.workbenchDesktop && store.config.theme === 'default' ? { ...config, background: '#111418', foreground: '#e6e9ed', cursor: '#9cddab', cursorAccent: '#111418' } : config
   }
 
   Store.prototype.fixThemes = function (themes) {

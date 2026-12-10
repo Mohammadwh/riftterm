@@ -10,7 +10,8 @@ import SessionList from './session-list'
 import { refs } from '../common/ref'
 import {
   LeftOutlined,
-  RightOutlined
+  RightOutlined,
+  HomeFilled
 } from '@ant-design/icons'
 import Tab from './tab'
 import LayoutMenu from './layout-menu'
@@ -36,7 +37,8 @@ export default class Tabs extends Component {
     this.domRef = React.createRef()
     this.rowRef = React.createRef()
     this.state = {
-      overflow: false
+      overflow: false,
+      workbenchHome: false
     }
   }
 
@@ -54,6 +56,9 @@ export default class Tabs extends Component {
 
   componentDidUpdate (prevProps) {
     this.observeTabBar()
+    if (this.state.workbenchHome && (prevProps.currentBatchTabId !== this.props.currentBatchTabId || (prevProps.tabs || []).length !== (this.props.tabs || []).length)) {
+      this.setState({ workbenchHome: false })
+    }
     if (
       prevProps.currentBatchTabId !== this.props.currentBatchTabId ||
       prevProps.width !== this.props.width ||
@@ -275,7 +280,10 @@ export default class Tabs extends Component {
           style={{ paddingRight: extraTabWidth }}
           onDoubleClick={this.handleAdd}
         >
-          <div ref={this.rowRef} className={classNames('tabs-row', { overflow })}>
+          <div ref={this.rowRef} className={classNames('tabs-row', { overflow })} onClickCapture={event => { if (event.target.closest('.tab') && this.state.workbenchHome) this.setState({ workbenchHome: false }) }}>
+            {window.et.workbenchDesktop && (
+              <button type='button' className={'wb-home-tab' + (!len || this.state.workbenchHome ? ' active' : '')} title='Home' aria-label='Home' onClick={() => { document.activeElement?.blur(); this.setState({ workbenchHome: true }) }}><HomeFilled /></button>
+            )}
             {
               tabs.map((tab, i) => {
                 const isLast = i === len - 1
@@ -473,7 +481,7 @@ export default class Tabs extends Component {
     const {
       tabs
     } = this.props
-    if (!tabs || !tabs.length) {
+    if (!tabs || !tabs.length || (window.et.workbenchDesktop && this.state.workbenchHome)) {
       return (
         <div className='tabs-outer'>
           {this.renderTabs()}

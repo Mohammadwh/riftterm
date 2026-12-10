@@ -3,6 +3,7 @@
  */
 
 import { memo } from 'react'
+import { FolderFilled, KeyOutlined, CodeOutlined, DesktopOutlined } from '@ant-design/icons'
 import { createTitleTag } from '../../common/create-title'
 import classnames from 'classnames'
 import highlight from '../common/highlight'
@@ -74,7 +75,8 @@ function TreeListItem (props) {
       level2: item.level === 2
     }
   )
-  const tag = isGroup ? '' : createTitleTag(item)
+  const WorkbenchIcon = item.type === 'local' ? CodeOutlined : ['rdp', 'vnc', 'spice'].includes(item.type) ? DesktopOutlined : KeyOutlined
+  const tag = isGroup ? '' : (window.et.workbenchDesktop && !item.icon ? <WorkbenchIcon className='wb-tree-icon' style={{ color: item.type === 'local' ? '#52697d' : '#b78a28' }} /> : createTitleTag(item))
   const colorTag = isGroup && item.color
     ? (
       <span
@@ -87,7 +89,7 @@ function TreeListItem (props) {
     : null
   // a group shows its icon when it has one, and its colour square otherwise;
   // bookmarks go through createTitleTag above
-  const groupTag = isGroup && (item.icon || item.color)
+  const groupTag = isGroup && window.et.workbenchDesktop && !item.icon ? <FolderFilled className='wb-tree-icon' style={{ color: '#d3a33c' }} /> : isGroup && (item.icon || item.color)
     ? (
       <ItemIcon
         icon={item.icon}

@@ -211,13 +211,13 @@ export default () => {
     shortcutBarKbOffset: 0,
 
     // sidebar
-    openedSideBar: window.localStorage.getItem(openedSidebarKey) ?? 'bookmarks',
-    _leftSidePanelWidth: parseInt(ls.getItem(leftSidePanelWidthKey), 10) || 300,
+    openedSideBar: window.et.workbenchDesktop ? 'bookmarks' : (ls.getItem(openedSidebarKey) || ''),
+    _leftSidePanelWidth: parseInt(ls.getItem(leftSidePanelWidthKey), 10) || (window.et.workbenchDesktop ? 268 : 300),
     // whether the far-left icon bar is open (hide/show works on every platform)
     _leftSideBarOpen: leftSideBarOpen,
     addPanelWidth: parseInt(ls.getItem(addPanelWidthLsKey), 10) || 300,
     menuOpened: false,
-    pinned: ls.getItem(sidebarPinnedKey) !== 'false',
+    pinned: window.et.workbenchDesktop || ls.getItem(sidebarPinnedKey) === 'true',
 
     // info/help modal
     showInfoModal: false,
@@ -257,10 +257,10 @@ export default () => {
 
     // ui
     innerWidth: window.innerWidth,
-    height: 500,
+    height: window.innerHeight,
     isMaximized: window.pre.runSync('isMaximized'),
     hasNodePty: window.pre.runSync('nodePtyCheck'),
-    isMobile: window.innerWidth <= mobileBreakpoint,
+    isMobile: !window.et.workbenchDesktop && window.innerWidth <= mobileBreakpoint,
     // reflects the input device actually in use, not screen capability — a
     // capability probe only proves the screen can be touched, not whether the
     // user operates it by touch. Seeded false and left to main.jsx, which sets

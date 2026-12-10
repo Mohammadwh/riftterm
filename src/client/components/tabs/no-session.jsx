@@ -1,3 +1,4 @@
+import WorkbenchHome from '../main/workbench-home'
 import { Button } from 'antd'
 import { RobotOutlined } from '@ant-design/icons'
 import LogoElem from '../common/logo-elem.jsx'
@@ -9,6 +10,9 @@ import './no-session.styl'
 const e = window.translate
 
 export default function NoSessionPanel ({ height, onNewTab, onNewSsh, batch }) {
+  if (window.et.workbenchDesktop) {
+    return <WorkbenchHome onNewTab={onNewTab} onNewSsh={onNewSsh} batch={batch} />
+  }
   const props = {
     style: {
       height: height + 'px'

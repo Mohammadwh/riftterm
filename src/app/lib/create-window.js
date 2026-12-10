@@ -75,6 +75,9 @@ exports.createWindow = async function (userConfig) {
   // display and move it to the primary display if not.
   if (isWin) applyWindowsWindowBounds(win, bounds)
   ensureWindowVisible(win, screen)
+  if (packInfo.name === 'electerm-workbench' && process.platform === 'linux') {
+    win.maximize()
+  }
   if (isWin) {
     if (maximized) win.maximize()
     trackWindowsWindowState(win, screen)

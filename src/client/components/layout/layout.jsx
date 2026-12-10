@@ -54,13 +54,13 @@ export default auto(function Layout (props) {
       !quickCommandsInRightPanel
       ? quickCommandBoxHeight
       : 0
-    const toolbarHeight = !isMobile && !store.fullscreen ? 64 : 0
-    const h = Math.max(0, height - toolbarHeight) - footerHeight - monitorHeight - qmPinnedHeight - (shortcutBarVisible ? shortcutBarHeight + shortcutBarKbOffset : 0) + resizeTrigger
-    const l = pinned && !isMobile ? leftSideBarWidth + leftSidePanelWidth : leftSideBarWidth
+    const toolbarHeight = window.et.workbenchDesktop && !store.fullscreen ? 84 : 0
+    const h = Math.max(0, height - toolbarHeight - footerHeight - monitorHeight - qmPinnedHeight - (shortcutBarVisible ? shortcutBarHeight + shortcutBarKbOffset : 0) + resizeTrigger)
+    const l = window.et.workbenchDesktop ? (store.fullscreen ? 0 : leftSidePanelWidth) : (pinned && !isMobile ? leftSideBarWidth + leftSidePanelWidth : leftSideBarWidth)
     const r = rightPanelVisible && rightPanelPinned && !isMobile ? rightPanelWidth : 0
     return {
       height: h,
-      top: 0,
+      top: toolbarHeight,
       left: l,
       width: Math.max(0, width - l - r)
     }

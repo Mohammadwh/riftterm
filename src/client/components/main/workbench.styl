@@ -1,106 +1,481 @@
 .workbench-desktop
-  --wb-chrome: #edf1f5
-  --wb-line: #b7c3cf
-  --wb-ink: #263648
+  --wb-chrome: #f3f5f7
+  --wb-line: #b7c1cc
+  --wb-ink: #263545
   --wb-accent: #286ca7
-  --wb-hover: #d9e8f6
-  .workbench-toolbar
+  --wb-hover: #e4effa
+  --wb-header: 84px
+  font-family 'Segoe UI', 'Noto Sans', Arial, sans-serif
+  color var(--wb-ink)
+
+  .wb-chrome
     position absolute
     top 0
     left 0
     right 0
-    height 64px
-    display flex
-    align-items center
-    gap 3px
-    padding 5px 12px
+    height var(--wb-header)
+    z-index 80
     background var(--wb-chrome)
     border-bottom 1px solid var(--wb-line)
-    color var(--wb-ink)
-    z-index 80
-    overflow-x auto
+  .wb-menubar
+    height 25px
+    display flex
+    align-items center
+    padding 0 7px
+    gap 2px
+    background #fff
+    border-bottom 1px solid #dfe4ea
     button
-      min-width 72px
+      padding 3px 9px
+      border 0
+      background transparent
+      font-size 12px
+      line-height 18px
+      color var(--wb-ink)
+      cursor pointer
+      &:hover
+      &:focus-visible
+        background var(--wb-hover)
+  .workbench-toolbar
+    height 58px
+    display flex
+    align-items center
+    gap 2px
+    padding 2px 6px
+    overflow-x auto
+    overflow-y hidden
+    scrollbar-width none
+    button
+      flex-shrink 0
+      min-width 60px
       height 52px
       display flex
       flex-direction column
       align-items center
       justify-content center
-      gap 4px
+      gap 3px
+      padding 3px 6px
       border 1px solid transparent
-      border-radius 4px
+      border-radius 2px
       background transparent
-      color inherit
+      color var(--wb-ink)
+      font-size 11px
       cursor pointer
-      font-size 12px
       white-space nowrap
       .anticon
         font-size 23px
-        color var(--wb-accent)
       &:hover:not(:disabled)
-        border-color var(--wb-line)
+        border-color #a8bfd5
         background var(--wb-hover)
       &:focus-visible
         outline 2px solid var(--wb-accent)
       &:disabled
         opacity .4
         cursor default
+  .wb-ribbon-divider
+    flex-shrink 0
+    height 36px
+    width 1px
+    background #d0d7df
+    margin 0 4px
   .workbench-wordmark
     margin-left auto
-    padding 0 12px
-    font-size 11px
-    font-weight 700
-    letter-spacing 1.5px
-  &:not(.fullscreen)
-    .sidebar
-      top calc(var(--tabs-height) + 64px)
-    .layout-wrap
-    .sessions
-      margin-top 64px
-  &.fullscreen
-    .workbench-toolbar
-      display none
-  .tabs
-    background var(--wb-chrome)
-    border-bottom 1px solid var(--wb-line)
-  .tab
-    border 1px solid var(--wb-line)
-    border-bottom 0
-    border-radius 3px 3px 0 0
-    background #e1e7ed
+    padding 0 10px
+    color #7e8d9b
+    font-size 10px
+    font-weight 600
+    letter-spacing 1px
+    white-space nowrap
+
+  .wb-sidebar
+    position absolute
+    top var(--wb-header)
+    left 0
+    bottom 0
+    z-index 70
+    display flex
+    flex-direction column
+    background #fff
     color var(--wb-ink)
+    border-right 1px solid #9faeba
+    box-sizing border-box
+    overflow visible
+  .wb-quick-connect
+    display flex
+    height 36px
+    flex-shrink 0
+    align-items center
+    background #f2f4f7
+    border-bottom 1px solid var(--wb-line)
+    > .ant-space-compact
+      padding 3px 5px !important
+    .ant-input
+      font-size 12px
+    .ant-btn
+      height 27px
+  .wb-sidebar-body
+    display flex
+    flex 1
+    min-height 0
+  .wb-side-rail
+    display flex
+    flex-direction column
+    flex-shrink 0
+    width 31px
+    background #ebeff3
+    border-right 1px solid var(--wb-line)
+    button
+      display flex
+      flex-direction column
+      align-items center
+      justify-content center
+      gap 4px
+      padding 8px 4px
+      border 0
+      border-bottom 1px solid #ccd4dc
+      background transparent
+      color #506479
+      cursor pointer
+      font-size 10px
+      span:not(.anticon)
+        writing-mode vertical-rl
+        transform rotate(180deg)
+      .anticon
+        font-size 15px
+      &[aria-pressed='true']
+        background #fff
+        color #235d8e
+        box-shadow inset 3px 0 0 #347ab1
+      &:hover
+        background var(--wb-hover)
+      &:first-child .anticon
+        color #c7951c
+  .wb-session-dock
+    min-width 0
+    flex 1
+    display flex
+    flex-direction column
+    overflow hidden
+  .wb-dock-title
+    display flex
+    align-items center
+    gap 6px
+    min-height 29px
+    padding 3px 7px
+    border-bottom 1px solid #cdd6df
+    background #eaf0f6
+    font-size 12px
+    white-space nowrap
+    > .anticon
+      color #c7951c
+    strong
+      flex 1
+      overflow hidden
+      text-overflow ellipsis
+    button
+      flex-shrink 0
+  .wb-dock-title button
+  .wb-dock-actions button
+    display inline-flex
+    align-items center
+    justify-content center
+    height 24px
+    width 25px
+    padding 0
+    border 1px solid transparent
+    border-radius 2px
+    background transparent
+    cursor pointer
+    color #3973a4
+    &:hover
+      border-color #b7cce0
+      background var(--wb-hover)
+    &:focus-visible
+      outline 1px solid var(--wb-accent)
+  .wb-dock-actions
+    display flex
+    align-items center
+    gap 1px
+    padding 3px 5px
+    border-bottom 1px solid #e4e9ef
+    background #fafbfc
+    span:not(.anticon)
+      margin-left auto
+      font-size 10px
+      color #6c7d8e
+      white-space nowrap
+  .wb-dock-content
+    flex 1
+    min-height 0
+    overflow hidden
+    display flex
+    flex-direction column
+    padding 3px 5px
+    .tree-list
+      min-height 0
+    .tree-sort-wrap
+      width 100%
+    .tree-list-header
+      padding 0
+      .ant-input
+        font-size 12px
+    .tree-item
+      font-size 12px
+      color #334457
+      border-radius 2px
+      &.is-category .tree-item-title
+        font-size 12px
+        color #26384a
+        font-weight 600
+      &:hover
+      &.selected
+      &.kb-selected
+        color #164c7a
+        background #dcecfb
+    .tree-item-title .item-icon
+      color #b78a28
+    .sidebar-panel-history
+      flex 1
+      min-height 0
+  .wb-dock-empty
+    padding 12px 8px 20px
+    color #66788a
+    font-size 11px
+    text-align center
+    button
+      border 0
+      background transparent
+      color #276aa0
+      cursor pointer
+      display block
+      margin 6px auto
+      text-decoration underline
+  .wb-dock-resizer
+    position absolute
+    top 0
+    right -3px
+    bottom 0
+    width 6px
+    cursor col-resize
+    touch-action none
+    z-index 5
+    &:hover
+    &.dragging
+      background rgba(48,120,178,.3)
+
+  .layout-wrap
+  .sessions
+    margin-top 0
+  .layout-item
+    background #fff
+  .layout-item.v1
+    margin-left 0
+    .no-sessions
+      left 0
+  .tabs
+    background #e9edf1
+    border-bottom 1px solid var(--wb-line)
+  .wb-home-tab
+    display inline-flex
+    align-items center
+    justify-content center
+    height 29px
+    width 34px
+    border 1px solid #b5c1cc
+    background #dce3e9
+    margin 3px 4px 0 0
+    vertical-align middle
+    border-radius 3px 3px 0 0
+    color #7b5834
+    cursor pointer
     &.active
       background #fff
-      color #174c80
-      box-shadow inset 0 2px 0 var(--wb-accent)
+      border-bottom-color #fff
+    &:hover
+      background #fff
+  .wb-tree-icon
+    font-size 13px
+    margin-right 5px
+    flex-shrink 0
+  .tabs-row
+    --tab-curve: 2px
+    padding-left 4px
+  .tab
+    border 1px solid #b5c1cc
+    border-bottom 0
+    border-radius 3px 3px 0 0
+    background #dce3e9
+    color #36495c
+    font-size 12px
+    &.active
+      background #fff
+      color #154e7e
+      box-shadow inset 0 2px 0 #367fb6
       &::before
         display none
     .tab-close
-      color var(--wb-ink)
+      color #53687d
       background transparent
     &:hover .tab-close
       display block
-  .sidebar
-    border-right 1px solid var(--border)
-  .control-icon-wrap
-    padding 10px 0
-  .no-sessions
-    padding 28px 20px
-  .no-session-logo
-    padding 16px 0
-  .workbench-home-heading
-    font-size 26px
-    font-weight 600
-    margin 12px 0 4px
-  .workbench-home-description
-    color var(--text-dark)
-    margin-bottom 24px
-  .workbench-home-actions
+  .wb-home
+    height auto !important
+    top var(--tabs-height)
+    background #fff
+    color var(--wb-ink)
+    padding 20px 30px
+    display flex
+    align-items center
+    justify-content center
+    overflow auto
+  .wb-home-center
+    flex-shrink 0
+    width 100%
+    max-width 640px
+    display flex
+    flex-direction column
+    align-items center
+    gap 12px
+  .wb-brand
+    display flex
+    align-items center
+    gap 15px
+    margin-bottom 16px
+    text-align left
+    h1
+      font-size 34px
+      line-height 1.15
+      font-weight 500
+      color #263545
+      margin 0
+    span
+      font-size 12px
+      color #738396
+  .wb-brand-icon
+    width 62px
+    height 54px
+    border-radius 5px
+    background #25394e
+    border 3px solid #acbac8
+    box-shadow inset 0 -7px 0 #1c2b3c
+    display grid
+    place-items center
+    .anticon
+      font-size 30px
+      color #82d7ad
+  .wb-home-actions
     display flex
     justify-content center
-    gap 8px
     flex-wrap wrap
-    margin-bottom 16px
-  .workbench-home-actions .ant-btn
-    min-height 40px
-    min-width 130px
+    gap 12px
+    button
+      min-width 182px
+      padding 9px 13px
+      color #253c50
+      background #f4f6f8
+      border 1px solid #aebdcb
+      border-radius 2px
+      cursor pointer
+      font-size 12px
+      .anticon
+        color #278a55
+        margin-right 5px
+      &:hover
+        background var(--wb-hover)
+      &:disabled
+        opacity .5
+  .wb-home-search
+    width 100%
+    max-width 480px
+    display flex
+    align-items center
+    gap 7px
+    padding 5px 8px
+    border 1px solid #b4c0cb
+    border-radius 2px
+    color #7b8fa2
+    input
+      width 100%
+      border 0
+      outline none
+      background transparent
+      color #24394e
+      font-size 13px
+    &:focus-within
+      border-color #3079b2
+      box-shadow 0 0 0 1px #3079b2
+  .wb-recent
+    width 100%
+    margin-top 12px
+    background #f3f5f7
+    padding 14px 18px 18px
+    border 1px solid #e1e6eb
+    border-radius 2px
+    h2
+      margin 0 0 10px
+      font-size 13px
+      color #233649
+      font-weight 600
+    p
+      margin 6px 0
+      color #6d7f91
+      font-size 12px
+    .wb-recent-grid
+      display grid
+      grid-template-columns repeat(auto-fit, minmax(150px, 1fr))
+      gap 3px 8px
+      button
+        border 1px solid transparent
+        background transparent
+        color #334a61
+        padding 6px 5px
+        display flex
+        align-items center
+        text-align left
+        min-width 0
+        gap 6px
+        cursor pointer
+        font-size 12px
+        span:not(.anticon)
+          overflow hidden
+          text-overflow ellipsis
+          white-space nowrap
+        .anticon
+          color #ba8c27
+        &:hover
+          background #fff
+          border-color #c7d8e7
+  .wb-home-footer
+    position absolute
+    bottom 10px
+    color #8a9baa
+    font-size 10px
+  .main-footer
+    background #eef2f6
+    color #35475b
+    border-top 1px solid #bdc9d4
+  &:not(.fullscreen) .main-footer
+    left var(--wb-side-width) !important
+  .terminal-footer-show-sidebar
+    display none
+  &.fullscreen
+    .wb-chrome
+    .wb-sidebar
+      display none
+  .sftp-panel
+    background #fff
+  .sftp-panel-title
+    color #35495c
+    background #e8eef4
+    border-bottom 1px solid #cbd6e0
+  .sftp-file-prop
+    background #fff
+  .session-v-info
+    background #e9eef3
+    border-bottom 1px solid #c1ccd7
+
+@media (max-height: 530px)
+  .workbench-desktop .wb-home
+    justify-content flex-start
+    .wb-home-footer
+      display none
