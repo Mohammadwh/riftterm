@@ -17,6 +17,7 @@ import {
 import { Popover, Tooltip } from 'antd'
 import { auto } from 'manate/react'
 import classnames from 'classnames'
+import createTitle from '../../common/create-title'
 import {
   paneMap,
   connectionMap,
@@ -285,7 +286,7 @@ export default auto(function SessionControl (props) {
     // touch screens have no ctrl +/- shortcut to resize the terminal font,
     // so the icons only show there — driven by store.isTouchDevice, which
     // follows the input the user is actually using (see main.jsx).
-    if (!isTouchDevice) {
+    if (!isTouchDevice && !window.et.workbenchDesktop) {
       return null
     }
     const cls = 'mg1r icon-info iblock pointer spliter font-size-control-icon'
@@ -410,6 +411,13 @@ export default auto(function SessionControl (props) {
   // ---- desktop ----
   return (
     <div className='terminal-control fix'>
+      {window.et.workbenchDesktop && !isSshDisabled && tab.pane === paneMap.terminal && (
+        <span className='rift-terminal-label' title={createTitle(tab)}>
+          <span className={'rift-terminal-status ' + (tab.status || 'default')} />
+          <span className='rift-terminal-protocol'>{isSsh ? 'SSH' : isTelnet ? 'TELNET' : isLocal ? 'LOCAL' : (tab.type || 'TERMINAL').toUpperCase()}</span>
+          <span className='rift-terminal-endpoint'>{createTitle(tab)}</span>
+        </span>
+      )}
       {renderPaneControl()}
       {renderSftpPathFollowControl()}
       {renderSplitToggle()}

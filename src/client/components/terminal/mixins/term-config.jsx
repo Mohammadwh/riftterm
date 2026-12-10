@@ -24,7 +24,7 @@ export const configMixin = {
       const curr = this.getValue(props, type, name)
       if (this.term && prev !== curr) {
         this.term.options[name] = curr
-        if (['fontFamily', 'fontSize'].includes(name)) {
+        if (['fontFamily', 'fontSize', 'lineHeight', 'letterSpacing'].includes(name)) {
           this.onResize()
         }
         if (name === 'fontSize') {

@@ -129,6 +129,10 @@ class Term extends Component {
       name: 'mouseEventsRequireAlt',
       type: 'glob'
     },
+    { name: 'cursorStyle', type: 'glob' },
+    { name: 'cursorBlink', type: 'glob' },
+    { name: 'lineHeight', type: 'glob' },
+    { name: 'letterSpacing', type: 'glob' },
     {
       name: 'fontSize',
       type: 'glob_local'
@@ -431,12 +435,14 @@ class Term extends Component {
     const { loading } = this.state
     const { height, width, left, top, fullscreen } = this.props
     const { id } = this.props.tab
+    const classic = !!this.props.config.riftClassicTerminal
     const isActive = this.isActiveTerminal()
     const cls = classnames(
       'term-wrap',
       'tw-' + id,
       {
-        'terminal-not-active': !isActive
+        'terminal-not-active': !isActive,
+        'rift-classic-terminal': classic
       }
     )
     const prps1 = {
@@ -446,7 +452,8 @@ class Term extends Component {
         width,
         left,
         top,
-        zIndex: 10
+        zIndex: 10,
+        ...(window.et.workbenchDesktop && this.props.themeConfig?.background ? { backgroundColor: this.props.themeConfig.background } : {})
       },
       onDrop: this.onDrop,
       onContextMenu: this.onContextMenuInner,
@@ -466,10 +473,10 @@ class Term extends Component {
       inert: this.state.viewPaused || loading,
       className: classnames('absolute term-wrap-2', { 'terminal-view-paused': this.state.viewPaused }),
       style: {
-        left: 0,
-        top: 0,
-        right: 0,
-        bottom: 0
+        left: classic ? 9 : 0,
+        top: classic ? 7 : 0,
+        right: classic ? 4 : 0,
+        bottom: classic ? 4 : 0
       }
     }
     const dropdownProps = {

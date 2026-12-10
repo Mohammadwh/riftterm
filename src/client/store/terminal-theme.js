@@ -6,6 +6,8 @@ import {
   settingMap
 } from '../common/constants'
 import { convertTheme } from '../common/terminal-theme'
+import { classicTerminalTheme } from '../common/rift-classic-terminal'
+import { setItem } from '../common/safe-local-storage'
 import {
   defaultTheme,
   defaultThemeLight
@@ -24,7 +26,14 @@ export default Store => {
     ]
   }
 
+  Store.prototype.setWorkbenchTerminalStyle = function (mode) {
+    if (!['classic', 'configured'].includes(mode)) return
+    window.store.workbenchTerminalStyle = mode
+    setItem('riftterm-terminal-style', mode)
+  }
+
   Store.prototype.setTheme = function (id) {
+    if (window.et.workbenchDesktop) window.store.setWorkbenchTerminalStyle('configured')
     window.store.updateConfig({
       theme: id
     })
@@ -48,7 +57,8 @@ export default Store => {
     const { store } = window
     const all = store.getSidebarList(settingMap.terminalThemes)
     const config = (all.find(d => d.id === store.config.theme) || {}).themeConfig || {}
-    return window.et.workbenchDesktop && store.config.theme === 'default' ? { ...config, background: '#111418', foreground: '#e6e9ed', cursor: '#9cddab', cursorAccent: '#111418' } : config
+    if (window.et.workbenchDesktop && store.workbenchTerminalStyle === 'classic') return { ...classicTerminalTheme }
+    return config
   }
 
   Store.prototype.fixThemes = function (themes) {

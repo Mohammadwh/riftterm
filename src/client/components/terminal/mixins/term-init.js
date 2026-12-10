@@ -50,6 +50,8 @@ export const initMixin = {
       cursorStyle: config.cursorStyle,
       cursorBlink: config.cursorBlink,
       fontSize: tab.fontSize || config.fontSize,
+      lineHeight: config.lineHeight || 1,
+      letterSpacing: config.letterSpacing || 0,
       screenReaderMode: config.screenReaderMode
     })
 

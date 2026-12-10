@@ -247,6 +247,7 @@ export const themeMixin = {
   },
 
   getVisibleTerminalBackground () {
+    if (window.et.workbenchDesktop && this.props.themeConfig?.background) return this.props.themeConfig.background
     const uiThemeConfig = window.store?.getUiThemeConfig?.() || {}
     // The store value (uiThemeConfig.main) is always immediately up-to-date
     // when the theme changes, because it reads directly from store.config.theme.
@@ -262,6 +263,7 @@ export const themeMixin = {
   },
 
   getVisibleTerminalForeground () {
+    if (window.et.workbenchDesktop && this.props.themeConfig?.foreground) return this.props.themeConfig.foreground
     const uiThemeConfig = window.store?.getUiThemeConfig?.() || {}
     return uiThemeConfig.text
   },

@@ -44,6 +44,8 @@ export const resizeMixin = {
       if (this.pausedTerm) {
         this.pausedTerm.options.fontSize = this.term.options.fontSize
         this.pausedTerm.options.fontFamily = this.term.options.fontFamily
+        this.pausedTerm.options.lineHeight = this.term.options.lineHeight
+        this.pausedTerm.options.letterSpacing = this.term.options.letterSpacing
       }
       this.fitAddon.fit()
       this.term.refresh(0, this.term.rows - 1)

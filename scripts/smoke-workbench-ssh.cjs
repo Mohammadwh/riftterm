@@ -84,6 +84,32 @@ function registerWindow (win) {
       const pane = '.wb-remote-dock .sftp-remote-section'
       if (await evaluate('document.querySelectorAll(".wb-remote-dock .sftp-local-section").length')) throw new Error('Local files should not occupy the SSH browser')
       console.log('SSH_BROWSER_OK')
+      const inspectTerminal = () => evaluate(`(() => {
+        const inst = window.refs.get('term-' + window.store.activeTabId)
+        const term = inst?.term
+        const pane = document.querySelector('.session-current .term-wrap')
+        if (!term || !pane) return null
+        return { visible: getComputedStyle(pane).backgroundColor, background: inst.getVisibleTerminalBackground(), foreground: term.options.theme.foreground, font: term.options.fontFamily, cursor: term.options.cursorStyle, cols: term.cols, rows: term.rows }
+      })()`)
+      await waitFor('!!document.querySelector(".session-current .rift-classic-terminal") && window.refs.get("term-" + window.store.activeTabId)?.term?.cols >= 40', 'Classic terminal not mounted')
+      const classic = await inspectTerminal()
+      if (classic.visible !== 'rgb(30, 30, 30)' || classic.background !== '#1e1e1e' || classic.foreground !== '#d8d8d8' || classic.cursor !== 'block' || classic.cols < 40 || classic.rows < 10) throw new Error('Classic terminal mismatch: ' + JSON.stringify(classic))
+      console.log('CLASSIC_TERMINAL_OK', JSON.stringify(classic))
+      await evaluate('window.store.setWorkbenchAppearance("light")')
+      await waitFor('!document.querySelector(".wb-dark")', 'Light workspace theme')
+      if ((await inspectTerminal()).visible !== classic.visible) throw new Error('Terminal background changed with workspace')
+      await evaluate('window.store.setWorkbenchAppearance("dark")')
+      await evaluate('window.store.setWorkbenchTerminalStyle("configured")')
+      await waitFor('!document.querySelector(".session-current .rift-classic-terminal")', 'Configured terminal style not selected')
+      await evaluate('window.store.setWorkbenchTerminalStyle("classic")')
+      await waitFor('!!document.querySelector(".session-current .rift-classic-terminal") && localStorage.getItem("riftterm-terminal-style") === "classic"', 'Classic terminal choice did not persist')
+      console.log('TERMINAL_STYLE_SWITCH_OK')
+      // Local renderer-only preview text, never sent to the SSH server.
+      const esc = String.fromCharCode(27)
+      const sample = ['', `${esc}[36m[INFO]${esc}[0m Connection ready`, `${esc}[32m[ OK ]${esc}[0m Service started`, `${esc}[33m[WARN]${esc}[0m Example warning`, `${esc}[31m[ERR ]${esc}[0m Example error`, `${esc}[35m127.0.0.1${esc}[0m   ${esc}[34m/home/demo${esc}[0m`, ''].join(String.fromCharCode(13, 10))
+      await evaluate(`new Promise(resolve => window.refs.get('term-' + window.store.activeTabId).term.write(${JSON.stringify(sample)}, resolve))`)
+      await pause(250)
+      fs.writeFileSync(path.resolve(__dirname, '../work/riftterm-classic-terminal.png'), (await win.webContents.capturePage()).toPNG())
       await mouse(pane + ' .real-file-item[title=docs]', 2)
       await waitFor('document.querySelector(".wb-remote-dock input[aria-label=\'Remote directory\']")?.value === "/docs"', 'Mouse directory navigation')
       await waitFor('!!document.querySelector(".wb-remote-dock .real-file-item[title=\'readme.txt\']")', 'Directory contents missing')

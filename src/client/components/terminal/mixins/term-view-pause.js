@@ -52,6 +52,8 @@ export const viewPauseMixin = {
       theme: this.getRendererThemeConfig(this.props.themeConfig, rendererTypes.dom),
       fontFamily: live.options.fontFamily,
       fontSize: live.options.fontSize,
+      lineHeight: live.options.lineHeight,
+      letterSpacing: live.options.letterSpacing,
       allowTransparency: true,
       allowProposedApi: true,
       disableStdin: true,

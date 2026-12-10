@@ -4,6 +4,8 @@ import { Dropdown } from 'antd'
 import { PlusCircleFilled, CodeOutlined, StarFilled, AppstoreOutlined, SettingFilled, QuestionCircleFilled, HistoryOutlined, DesktopOutlined, ImportOutlined, BarChartOutlined, SearchOutlined, ApiOutlined, SwapOutlined, ThunderboltOutlined, BulbOutlined } from '@ant-design/icons'
 import WorkbenchTunnels from './workbench-tunnels'
 import { WorkbenchTransfers, WorkbenchMultiExec } from './workbench-tools'
+import { classicLogPreset } from '../../common/rift-classic-terminal'
+import { mergeKeywordPreset } from '../../common/keyword-presets'
 import './workbench.styl'
 
 export default auto(function WorkbenchToolbar ({ store }) {
@@ -21,7 +23,14 @@ export default auto(function WorkbenchToolbar ({ store }) {
   ]
   const menuItem = (key, label, onClick) => ({ key, label, onClick })
   const menus = [
-    ['Terminal', [menuItem('local', 'Start local terminal', local), menuItem('find', 'Find in terminal', () => store.toggleTerminalSearch())]],
+    ['Terminal', [
+      menuItem('local', 'Start local terminal', local),
+      menuItem('find', 'Find in terminal', () => store.toggleTerminalSearch()),
+      { type: 'divider' },
+      { ...menuItem('classic', 'Classic Terminal', () => store.setWorkbenchTerminalStyle('classic')), icon: store.workbenchTerminalStyle === 'classic' ? <span>✓</span> : undefined },
+      { ...menuItem('configured', 'Use configured terminal colors', () => store.setWorkbenchTerminalStyle('configured')), icon: store.workbenchTerminalStyle === 'configured' ? <span>✓</span> : undefined },
+      menuItem('logcolors', 'Add log highlight preset (new sessions)', () => store.updateConfig({ keywords: mergeKeywordPreset(store.config.keywords || [], classicLogPreset), disableKeywordHighlight: false }))
+    ]],
     ['Sessions', [menuItem('new', 'New remote session', newSession), menuItem('saved', 'Saved sessions', () => showSessions()), menuItem('history', 'Recent sessions', () => showSessions('history')), menuItem('ssh', 'Import SSH config', () => { store.showSshConfigModal = true })]],
     ['View', [...splitItems.map(item => ({ ...item, onClick: () => store.setLayout(item.key) })), { type: 'divider' }, menuItem('dark', 'Dark appearance', () => store.setWorkbenchAppearance('dark')), menuItem('light', 'Light appearance', () => store.setWorkbenchAppearance('light'))]],
     ['Tools', [menuItem('tunnels', 'SSH tunnel manager', () => setDialog('tunnels')), menuItem('multiexec', 'MultiExec', () => setDialog('multi')), menuItem('transfers', 'File transfers', () => setDialog('transfers')), menuItem('commands', 'Quick commands', () => store.toggleQuickCommandsPanel()), menuItem('monitor', 'Remote system information', () => store.toggleInfoPanel())]],

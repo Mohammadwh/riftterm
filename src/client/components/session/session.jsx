@@ -34,6 +34,7 @@ import SessionControl from './session-control'
 import NativeRdpSession from '../rdp/native-rdp-session.jsx'
 import { isNativeRdpTab } from '../rdp/native-rdp.js'
 import LazyBoundary from '../common/lazy-boundary'
+import { getClassicTerminalConfig } from '../../common/rift-classic-terminal'
 import './session.styl'
 
 const RdpSession = lazy(() => import('../rdp/rdp-session'))
@@ -347,13 +348,15 @@ export default class SessionWrapper extends Component {
       height
     } = this.calcTermWidthHeight()
     const themeConfig = copy(window.store.getThemeConfig())
+    const classic = window.et.workbenchDesktop && window.store.workbenchTerminalStyle === 'classic'
+    const terminalConfig = classic ? getClassicTerminalConfig(this.props.config) : { ...this.props.config, lineHeight: 1, letterSpacing: 0 }
     const logName = sanitizeFilename(`${tab.title ? tab.title + '_' : ''}${tab.host ? tab.host + '_' : ''}${tab.id}`)
     const pops = {
       ...this.props,
       sftpPathFollowSsh,
       themeConfig,
       config: {
-        ...this.props.config,
+        ...terminalConfig,
         mouseEventsRequireAlt: !!this.props.config.mouseEventsRequireAlt,
         ...this.state.terminalOverrides
       },
@@ -374,7 +377,8 @@ export default class SessionWrapper extends Component {
         className={cls}
         style={{
           width,
-          height
+          height,
+          ...(window.et.workbenchDesktop && themeConfig.background ? { backgroundColor: themeConfig.background } : {})
         }}
       >
         <Term

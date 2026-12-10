@@ -683,3 +683,57 @@
     img
       width 18px
       height 18px
+
+// The terminal is a separate surface: classic monochrome chrome, compact text,
+// a visible cursor and the full ANSI palette, regardless of workspace theme.
+.workbench-desktop
+  .rift-classic-terminal
+    .terminal-paused-view
+      left 9px
+      top 7px
+      right 4px
+      bottom 4px
+    .xterm-viewport
+      scrollbar-color #565656 transparent
+  .terminal-control
+    background var(--wb-header-bg)
+    border-bottom 1px solid var(--wb-line)
+    color var(--wb-ink)
+    padding-left 8px
+    line-height 31px
+    height 32px
+    box-sizing border-box
+    .sess-icon
+      margin-right 8px
+  .rift-terminal-label
+    display inline-flex
+    max-width 44%
+    align-items center
+    vertical-align middle
+    gap 6px
+    margin-right 12px
+    font-size 11px
+    color var(--wb-muted)
+    overflow hidden
+  .rift-terminal-status
+    width 7px
+    height 7px
+    border-radius 50%
+    flex-shrink 0
+    background var(--wb-muted)
+    &.success
+      background #72bf85
+    &.processing
+    &.warning
+      background #d9b458
+    &.error
+      background #d97b78
+  .rift-terminal-protocol
+    flex-shrink 0
+    font-weight 600
+    color var(--wb-link)
+  .rift-terminal-endpoint
+    overflow hidden
+    white-space nowrap
+    text-overflow ellipsis
+    min-width 0
