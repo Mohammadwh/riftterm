@@ -31,6 +31,8 @@ import { refs } from '../common/ref'
 import sanitizeFilename from '../../common/sanitize-filename.js'
 import { getRightClickBehavior } from '../../common/right-click-behavior.js'
 import SessionControl from './session-control'
+import RiftServerOverview from './rift-server-overview'
+import { isRemoteShellTab } from '../remote-monitor/visibility'
 import NativeRdpSession from '../rdp/native-rdp-session.jsx'
 import { isNativeRdpTab } from '../rdp/native-rdp.js'
 import LazyBoundary from '../common/lazy-boundary'
@@ -85,6 +87,11 @@ export default class SessionWrapper extends Component {
   isSftpDisabled = () => {
     return this.props.tab.enableSftp === false
   }
+
+  showRiftOverview = () => !!window.et.workbenchDesktop && !!window.store.workbenchServerInfo &&
+    !this.props.fullscreen && this.props.currentBatchTabId === this.props.tab.id &&
+    isRemoteShellTab(this.props.tab) &&
+    (this.usesWorkbenchDock() || this.props.tab.pane === paneMap.terminal)
 
   usesWorkbenchDock = () => isWorkbenchSshTab(this.props.tab)
 
@@ -426,17 +433,18 @@ export default class SessionWrapper extends Component {
     const height = this.props.computeHeight(
       this.props.height
     )
-    if (this.usesWorkbenchDock()) return { width, height }
+    if (this.usesWorkbenchDock()) return { width, height: Math.max(0, height - (this.showRiftOverview() ? 28 : 0)) }
     if (!this.canSplitView() || !this.props.tab.sshSftpSplitView) {
       return {
         width,
-        height
+        height: Math.max(0, height - (this.showRiftOverview() ? 28 : 0))
       }
     }
     const direction = this.getSplitDirection()
     const [size1] = this.state.splitSize
     const w = direction === 'leftRight' ? size1 * width / 100 : width
-    const h = direction === 'leftRight' ? height : size1 * height / 100
+    const availableHeight = Math.max(0, height - (this.showRiftOverview() ? 28 : 0))
+    const h = direction === 'leftRight' ? availableHeight : size1 * availableHeight / 100
     return {
       width: w,
       height: h
@@ -624,7 +632,7 @@ export default class SessionWrapper extends Component {
       className: notSplitVew ? 'not-split-view' : '',
       style: {
         width: this.props.width + 'px',
-        height: this.props.height + 'px'
+        height: Math.max(0, this.props.height - (this.showRiftOverview() ? 28 : 0)) + 'px'
       }
     }
     const paneProps = {
@@ -728,6 +736,7 @@ export default class SessionWrapper extends Component {
           onOpenContextMenu={this.handleOpenContextMenu}
           onExitGracefully={this.handleExitGracefully}
         />
+        {this.showRiftOverview() && <RiftServerOverview store={window.store} tab={tab} cwd={this.state.cwd} />}
         {isActive && <TermSearch tab={tab} store={window.store} />}
         <Suspense fallback={null}>
           {this.renderViews()}

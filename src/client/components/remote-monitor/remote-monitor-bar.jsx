@@ -93,8 +93,10 @@ function summaryFor (id, snapshot, levels) {
   if (id === 'memory') {
     const memory = groupOf(snapshot, 'memory').data
     return memory
-      ? `Mem ${formatBytes(memory.usedBytes)} / ${formatBytes(memory.totalBytes)}`
-      : 'Mem —'
+      ? window.et.workbenchDesktop
+        ? 'RAM ' + formatBytes(memory.usedBytes) + ' / ' + formatBytes(memory.totalBytes) + ' (' + Math.round(memory.percent) + '%)'
+        : 'Mem ' + formatBytes(memory.usedBytes) + ' / ' + formatBytes(memory.totalBytes)
+      : window.et.workbenchDesktop ? 'RAM —' : 'Mem —'
   }
   if (id === 'upload' || id === 'download') {
     const network = groupOf(snapshot, 'network').data
@@ -129,7 +131,7 @@ function summaryFor (id, snapshot, levels) {
                 className={`remote-monitor-disk-value remote-monitor-level-${level}`}
                 key={disk.mount}
               >
-                {disk.mount}:{disk.percent}%
+                {window.et.workbenchDesktop ? 'Disk ' + disk.mount + ': ' + formatBytes(disk.usedBytes) + '/' + formatBytes(disk.totalBytes) + ' (' + disk.percent + '%)' : disk.mount + ':' + disk.percent + '%'}
               </span>
             )
           })
@@ -139,6 +141,18 @@ function summaryFor (id, snapshot, levels) {
     )
   }
   return '—'
+}
+
+function renderUsageMeter (id, snapshot) {
+  if (!window.et.workbenchDesktop) return null
+  let value
+  const group = groupOf(snapshot, MONITOR_ITEM_GROUP[id])
+  if (group.status !== 'ready') return null
+  if (id === 'cpu') value = group.data
+  if (id === 'memory') value = group.data?.percent
+  if (id === 'disks') value = sortDisks(group.data)[0]?.percent
+  if (!Number.isFinite(value)) return null
+  return <span aria-hidden='true' className='rift-resource-meter'><span style={{ width: Math.max(0, Math.min(100, value)) + '%' }} /></span>
 }
 
 function accessibleSummaryFor (id, summary, snapshot) {
@@ -406,6 +420,7 @@ export default auto(function RemoteMonitorBar ({ store, style }) {
             type='button'
           >
             {statusMarker(level)}
+            {renderUsageMeter(item.id, snapshot)}
             {summary}
           </button>
         </Popover>
@@ -441,7 +456,7 @@ export default auto(function RemoteMonitorBar ({ store, style }) {
         <Button
           aria-label={e('close')}
           icon={<CloseOutlined />}
-          onClick={() => store.setConfig({ remoteMonitorBarEnabled: false })}
+          onClick={() => { store.setConfig({ remoteMonitorBarEnabled: false }); store.triggerResize() }}
           size='small'
           title={e('close')}
           type='text'

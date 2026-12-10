@@ -1,16 +1,22 @@
 import { useState } from 'react'
 import { auto } from 'manate/react'
 import { Dropdown } from 'antd'
-import { PlusCircleFilled, CodeOutlined, StarFilled, AppstoreOutlined, SettingFilled, QuestionCircleFilled, HistoryOutlined, DesktopOutlined, ImportOutlined, BarChartOutlined, SearchOutlined, ApiOutlined, SwapOutlined, ThunderboltOutlined, BulbOutlined } from '@ant-design/icons'
+import { PlusCircleFilled, CodeOutlined, StarFilled, AppstoreOutlined, SettingFilled, QuestionCircleFilled, HistoryOutlined, DesktopOutlined, ImportOutlined, BarChartOutlined, SearchOutlined, ApiOutlined, SwapOutlined, ThunderboltOutlined, BulbOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import WorkbenchTunnels from './workbench-tunnels'
 import { WorkbenchTransfers, WorkbenchMultiExec } from './workbench-tools'
-import { classicLogPreset } from '../../common/rift-classic-terminal'
-import { mergeKeywordPreset } from '../../common/keyword-presets'
+import { isRemoteShellTab } from '../remote-monitor/visibility'
 import './workbench.styl'
 
 export default auto(function WorkbenchToolbar ({ store }) {
   const [dialog, setDialog] = useState('')
   const activeTab = store.tabs.find(tab => tab.id === store.activeTabId)
+  const monitorAvailable = isRemoteShellTab(activeTab)
+  const monitorOn = monitorAvailable && !!store.config.remoteMonitorBarEnabled
+  const toggleMonitor = () => {
+    if (!monitorAvailable) return
+    store.updateConfig({ remoteMonitorBarEnabled: !store.config.remoteMonitorBarEnabled })
+    store.triggerResize()
+  }
   const showSessions = (tab = 'bookmarks') => store.handleSidebarPanelTab(tab)
   const local = () => store.addTab()
   const newSession = () => store.onNewSsh()
@@ -29,11 +35,11 @@ export default auto(function WorkbenchToolbar ({ store }) {
       { type: 'divider' },
       { ...menuItem('classic', 'Classic Terminal', () => store.setWorkbenchTerminalStyle('classic')), icon: store.workbenchTerminalStyle === 'classic' ? <span>✓</span> : undefined },
       { ...menuItem('configured', 'Use configured terminal colors', () => store.setWorkbenchTerminalStyle('configured')), icon: store.workbenchTerminalStyle === 'configured' ? <span>✓</span> : undefined },
-      menuItem('logcolors', 'Add log highlight preset (new sessions)', () => store.updateConfig({ keywords: mergeKeywordPreset(store.config.keywords || [], classicLogPreset), disableKeywordHighlight: false }))
+      { ...menuItem('logcolors', 'Automatic log highlights (new sessions)', () => store.setWorkbenchLogColors(!store.workbenchLogColors)), icon: store.workbenchLogColors ? <span>✓</span> : undefined }
     ]],
     ['Sessions', [menuItem('new', 'New remote session', newSession), menuItem('saved', 'Saved sessions', () => showSessions()), menuItem('history', 'Recent sessions', () => showSessions('history')), menuItem('ssh', 'Import SSH config', () => { store.showSshConfigModal = true })]],
     ['View', [...splitItems.map(item => ({ ...item, onClick: () => store.setLayout(item.key) })), { type: 'divider' }, menuItem('dark', 'Dark appearance', () => store.setWorkbenchAppearance('dark')), menuItem('light', 'Light appearance', () => store.setWorkbenchAppearance('light'))]],
-    ['Tools', [menuItem('tunnels', 'SSH tunnel manager', () => setDialog('tunnels')), menuItem('multiexec', 'MultiExec', () => setDialog('multi')), menuItem('transfers', 'File transfers', () => setDialog('transfers')), menuItem('commands', 'Quick commands', () => store.toggleQuickCommandsPanel()), menuItem('monitor', 'Remote system information', () => store.toggleInfoPanel())]],
+    ['Tools', [menuItem('tunnels', 'SSH tunnel manager', () => setDialog('tunnels')), menuItem('multiexec', 'MultiExec', () => setDialog('multi')), menuItem('transfers', 'File transfers', () => setDialog('transfers')), menuItem('commands', 'Quick commands', () => store.toggleQuickCommandsPanel()), { ...menuItem('monitor', monitorOn ? 'Hide resource monitor' : 'Show resource monitor', toggleMonitor), disabled: !monitorAvailable }, { ...menuItem('overview', 'Show / hide server overview', () => store.setWorkbenchServerInfo(!store.workbenchServerInfo)), disabled: !monitorAvailable }, { ...menuItem('details', 'Detailed server information', () => store.toggleInfoPanel()), disabled: !monitorAvailable }]],
     ['Settings', [menuItem('settings', 'Configuration', () => store.openSetting()), menuItem('appearance', 'Switch light/dark appearance', toggleTheme), menuItem('theme', 'Terminal colors', () => store.openTerminalThemes())]],
     ['Help', [menuItem('about', 'About RiftTerm', () => store.openAbout())]]
   ]
@@ -48,14 +54,15 @@ export default auto(function WorkbenchToolbar ({ store }) {
     { label: 'Tunneling', icon: ApiOutlined, color: '#4c91c8', action: () => setDialog('tunnels') },
     { label: 'Transfers', icon: SwapOutlined, color: '#398c80', action: () => setDialog('transfers') },
     { label: 'Commands', icon: CodeOutlined, color: '#927cc3', action: () => store.toggleQuickCommandsPanel() },
-    { label: 'Monitor', icon: BarChartOutlined, color: '#378763', action: () => store.toggleInfoPanel(), disabled: !activeTab },
+    { label: 'Info', icon: InfoCircleOutlined, color: '#5d9bbd', action: () => store.setWorkbenchServerInfo(!store.workbenchServerInfo), disabled: !monitorAvailable, pressed: monitorAvailable && store.workbenchServerInfo },
+    { label: 'Monitor', icon: BarChartOutlined, color: '#378763', action: toggleMonitor, disabled: !monitorAvailable, pressed: monitorOn },
     { label: 'Find', icon: SearchOutlined, color: '#738ba2', action: () => store.toggleTerminalSearch(), disabled: !activeTab },
     { label: 'Theme', icon: BulbOutlined, color: '#d3aa50', action: toggleTheme },
     { label: 'Settings', icon: SettingFilled, color: '#5286c5', action: () => store.openSetting() },
     { label: 'Help', icon: QuestionCircleFilled, color: '#2c85c4', action: () => store.openAbout() }
   ]
-  function renderAction ({ label, icon: Icon, action, disabled, color }) {
-    return <button type='button' key={label} title={label} onClick={action} disabled={disabled}><Icon style={{ color }} aria-hidden='true' /><span>{label}</span></button>
+  function renderAction ({ label, icon: Icon, action, disabled, color, pressed }) {
+    return <button type='button' key={label} title={label} onClick={action} disabled={disabled} aria-pressed={pressed}><Icon style={{ color }} aria-hidden='true' /><span>{label}</span></button>
   }
   return (
     <>

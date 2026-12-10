@@ -75,6 +75,13 @@ export const REMOTE_MONITOR_COMMANDS = Object.freeze({
     'uname -s -n -r -m',
     'grep PRETTY_NAME= /etc/os-release 2>/dev/null || echo'
   ]),
+  identity: [
+    'printf "user\t"; id -un 2>/dev/null || printf "\n";',
+    'printf "shell\t%s\n" "$SHELL";',
+    'printf "connection\t%s\n" "$SSH_CONNECTION";',
+    'printf "load\t"; cat /proc/loadavg 2>/dev/null || printf "\n";',
+    'printf "uptime\t"; cat /proc/uptime 2>/dev/null || printf "\n";'
+  ].join(' '),
   cpu: "grep '^cpu ' /proc/stat; sleep 0.1; grep '^cpu ' /proc/stat",
   memory: 'cat /proc/meminfo',
   network: NETWORK_COMMAND,
@@ -86,6 +93,7 @@ export const REMOTE_MONITOR_COMMANDS = Object.freeze({
 
 export const REMOTE_MONITOR_INTERVALS = Object.freeze({
   sysinfo: 0,
+  identity: 0,
   cpu: 5000,
   memory: 5000,
   network: 5000,
@@ -294,6 +302,25 @@ export function parseSysInfo (unameInput, prettyInput) {
     os = 'macOS'
   }
   return { os, sysname, hostname, kernel, arch }
+}
+
+export function parseServerIdentity (input) {
+  const result = commandResult(input)
+  if (!result.ok || !result.text.trim()) return null
+  const fields = Object.create(null)
+  for (const line of result.text.split(/\r?\n/)) {
+    const pos = line.indexOf('\t')
+    if (pos > 0) fields[line.slice(0, pos)] = line.slice(pos + 1).trim()
+  }
+  const uptime = fields.uptime ? nonNegativeNumber(fields.uptime.split(/\s+/)[0]) : null
+  const load = (fields.load || '').split(/\s+/).slice(0, 3)
+  return {
+    user: fields.user || undefined,
+    shell: fields.shell || undefined,
+    ip: (fields.connection || '').split(/\s+/)[2] || undefined,
+    load: load.length === 3 && load.every(value => nonNegativeNumber(value) !== null) ? load.join(' ') : undefined,
+    uptime: uptime ?? undefined
+  }
 }
 
 function isLoopback (name) {

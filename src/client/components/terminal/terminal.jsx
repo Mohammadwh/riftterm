@@ -183,7 +183,17 @@ class Term extends Component {
   // breaker; reset only on an explicit DOM -> WebGL config switch.
   webglActivationFailed = false
 
+  handleRiftFontWheel = event => {
+    if (!window.et.workbenchDesktop || !this.term || !event.ctrlKey || !event.deltaY) return
+    event.preventDefault()
+    event.stopPropagation()
+    const size = this.term.options.fontSize
+    if (event.deltaY < 0 && size >= 48) return
+    this.zoom(event.deltaY < 0 ? 1 : -1)
+  }
+
   componentDidMount () {
+    this.domRef.current?.addEventListener('wheel', this.handleRiftFontWheel, { passive: false, capture: true })
     // The subscription has to be the first thing established: the breaker can
     // trip during initialisation. The callback only mirrors state and asks for
     // a reconcile, it never touches the socket/term lifecycle.
@@ -283,6 +293,7 @@ class Term extends Component {
   }
 
   componentWillUnmount () {
+    this.domRef.current?.removeEventListener('wheel', this.handleRiftFontWheel, true)
     this.fileSessionLifetime?.abort()
     this._openSuggestionsDebounced?.cancel()
     // Renderer lifecycle first: it must stop reacting (and stop holding the

@@ -10,6 +10,7 @@ import {
   parseMemory,
   parseNetwork,
   parseSysInfo,
+  parseServerIdentity,
   parseUptime,
   parseUsers
 } from './monitor-model.js'
@@ -63,6 +64,7 @@ function parseGroup (name, results, sampleTimestamp, previousNetwork) {
     return parseSysInfo(results[0], results[1])
   }
   const result = results[0]
+  if (name === 'identity') return parseServerIdentity(result)
   if (name === 'cpu') return parseCpu(result)
   if (name === 'memory') return parseMemory(result)
   if (name === 'uptime') return parseUptime(result, sampleTimestamp)

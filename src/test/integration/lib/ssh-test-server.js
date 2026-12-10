@@ -108,6 +108,12 @@ function fakeNetSample () {
 }
 
 function emulateMonitorCommand (command) {
+  if (command.includes('SSH_CONNECTION') && command.includes('/proc/loadavg')) {
+    return 'user\tmcpit\nshell\t/bin/bash\nconnection\t127.0.0.1 50000 127.0.0.1 22\nload\t0.45 0.39 0.31 1/10 100\nuptime\t270000.00 0.35\n'
+  }
+  if (command.trim() === 'df -Pk') {
+    return 'Filesystem 1024-blocks Used Available Capacity Mounted on\n/dev/vda1 83886080 22020096 61865984 27% /\n'
+  }
   if (command.includes('/proc/stat')) {
     // two samples with a guaranteed gap, like `sleep 0.1` between greps
     const first = fakeCpuLine()

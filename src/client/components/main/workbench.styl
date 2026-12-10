@@ -737,3 +737,96 @@
     white-space nowrap
     text-overflow ellipsis
     min-width 0
+
+// Server overview occupies its own measured row; resource polling is opt-in.
+.workbench-desktop
+  .workbench-toolbar button[aria-pressed='true']
+    border-color var(--wb-accent)
+    background var(--wb-hover)
+  .rift-server-overview
+    display flex
+    align-items center
+    height 28px
+    box-sizing border-box
+    background var(--wb-surface)
+    border-bottom 1px solid var(--wb-line)
+    color var(--wb-secondary)
+    font-size 11px
+    gap 3px
+    padding 0 6px
+    .rift-overview-scroll
+      flex 1
+      min-width 0
+      overflow-x auto
+      overflow-y hidden
+      scrollbar-width none
+      display flex
+      align-items center
+      height 100%
+      white-space nowrap
+    .rift-overview-connection
+    .rift-overview-field
+      display inline-flex
+      align-items center
+      gap 5px
+      padding 0 9px
+      flex-shrink 0
+      border-right 1px solid var(--wb-soft-line)
+      line-height 19px
+      max-width 310px
+      overflow hidden
+      text-overflow ellipsis
+    .rift-overview-connection.connected
+      color var(--wb-green)
+      font-weight 600
+    small
+      color var(--wb-muted)
+      font-size 10px
+    button
+      flex-shrink 0
+      height 22px
+      width 22px
+      background transparent
+      border 0
+      color var(--wb-link)
+      cursor pointer
+      &:hover
+      &:focus-visible
+        background var(--wb-hover)
+      &:disabled
+        opacity .4
+        cursor default
+  .remote-monitor-bar
+    background var(--wb-chrome)
+    border-top 1px solid var(--wb-line)
+    border-bottom 1px solid var(--wb-soft-line)
+    color var(--wb-ink)
+    box-sizing border-box
+    .remote-monitor-item
+      font-size 11px
+      border-right 1px solid var(--wb-soft-line)
+      cursor pointer
+    .remote-monitor-controls
+      opacity 1
+      pointer-events auto
+    .rift-resource-meter
+      display inline-block
+      width 36px
+      height 7px
+      border 1px solid var(--wb-line)
+      background var(--wb-raised)
+      border-radius 2px
+      overflow hidden
+      flex-shrink 0
+      > span
+        display block
+        height 100%
+        background var(--wb-green)
+    .remote-monitor-level-warning .rift-resource-meter > span
+      background #d9b458
+    .remote-monitor-level-critical .rift-resource-meter > span
+      background #d97b78
+  .rift-classic-terminal
+    .xterm-viewport
+      scrollbar-width thin
+      scrollbar-color #565656 #101010

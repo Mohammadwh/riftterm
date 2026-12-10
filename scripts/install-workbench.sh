@@ -8,7 +8,9 @@ if [[ "${1:-}" != --skip-build ]]; then
 fi
 electron="$(mise exec node@24 -- node -p "require('electron')")"
 test -x "$electron"
-test -s "$root/work/app/assets/index.html"
+app_path="${RIFTTERM_APP_PATH:-$root/work/app}"
+test -s "$app_path/assets/index.html"
+test -s "$app_path/workbench-entry.js"
 bin="$HOME/.local/bin/riftterm"
 applications="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 icons="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/scalable/apps"
@@ -28,7 +30,7 @@ elif [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
   args+=(--disable-features=Vulkan)
 fi
 LAUNCHER
-  printf 'exec %q %q "${args[@]}" "$@"\n' "$electron" "$root/work/app"
+  printf 'exec %q %q "${args[@]}" "$@"\n' "$electron" "$app_path"
 } > "$bin"
 chmod 755 "$bin"
 cat > "$applications/riftterm.desktop" <<DESKTOP

@@ -70,6 +70,8 @@ export default () => {
     bookmarksMap: new Map(),
     sidebarPanelTab: 'bookmarks',
     workbenchSessionDialog: false,
+    workbenchServerInfo: ls.getItem('riftterm-server-overview') !== 'false',
+    workbenchLogColors: ls.getItem('riftterm-log-colors') !== 'false',
     workbenchTerminalStyle: ls.getItem('riftterm-terminal-style') === 'configured' ? 'configured' : 'classic',
     workbenchAppearance: ls.getItem('workbench-appearance') === 'light' ? 'light' : 'dark',
     profiles: [],

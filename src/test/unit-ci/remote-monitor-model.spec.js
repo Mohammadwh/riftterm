@@ -58,7 +58,7 @@ describe('remote monitor command contract', () => {
   test('uses fixed read-only Linux commands and ADR intervals', () => {
     const commands = model.REMOTE_MONITOR_COMMANDS
     assert.deepStrictEqual(Object.keys(commands), [
-      'sysinfo', 'cpu', 'memory', 'network', 'uptime', 'users', 'disks', 'activities'
+      'sysinfo', 'identity', 'cpu', 'memory', 'network', 'uptime', 'users', 'disks', 'activities'
     ])
     const text = JSON.stringify(commands)
     assert.equal(/sudo|kill|rm\s|shutdown|reboot/.test(text), false)
@@ -67,6 +67,7 @@ describe('remote monitor command contract', () => {
     assert.match(commands.network, /n=\$\{d##\*\/\}/)
     assert.match(commands.network, /\[ -d "\$d" \] \|\| continue/)
     assert.match(commands.network, /\[ -d \/sys\/class\/net \] \|\| exit 127/)
+    assert.equal(model.REMOTE_MONITOR_INTERVALS.identity, 0)
     assert.equal(model.REMOTE_MONITOR_INTERVALS.cpu, 5000)
     assert.equal(model.REMOTE_MONITOR_INTERVALS.users, 30000)
     assert.equal(model.REMOTE_MONITOR_INTERVALS.disks, 10000)
@@ -79,6 +80,13 @@ describe('remote monitor parsers', () => {
       os: 'macOS', sysname: 'Darwin', hostname: 'host', kernel: '23.1.0', arch: 'arm64'
     })
     assert.equal(model.parseSysInfo('bad input'), null)
+  })
+
+  test('parses one-shot SSH server identity and tolerates missing fields', () => {
+    const text = ['user' + String.fromCharCode(9) + 'operator', 'shell' + String.fromCharCode(9) + '/bin/bash', 'connection' + String.fromCharCode(9) + '127.0.0.1 50000 192.0.2.10 22', 'load' + String.fromCharCode(9) + '0.45 0.39 0.31 1/10 100', 'uptime' + String.fromCharCode(9) + '270000.00 0.35'].join(String.fromCharCode(10))
+    assert.deepEqual(model.parseServerIdentity(text), { user: 'operator', shell: '/bin/bash', ip: '192.0.2.10', load: '0.45 0.39 0.31', uptime: 270000 })
+    assert.equal(model.parseServerIdentity(''), null)
+    assert.equal(model.parseServerIdentity('user' + String.fromCharCode(9) + 'operator').ip, undefined)
   })
 
   test('parses aggregate CPU samples as a bounded percentage', () => {

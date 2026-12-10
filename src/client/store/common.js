@@ -49,6 +49,17 @@ export default Store => {
     window.store.setConfig(ext)
   }
 
+  Store.prototype.setWorkbenchServerInfo = function (enabled) {
+    window.store.workbenchServerInfo = !!enabled
+    ls.setItem('riftterm-server-overview', String(!!enabled))
+    window.store.triggerResize()
+  }
+
+  Store.prototype.setWorkbenchLogColors = function (enabled) {
+    window.store.workbenchLogColors = !!enabled
+    ls.setItem('riftterm-log-colors', String(!!enabled))
+  }
+
   // The footer info icon is a toggle: the same click opens and closes the
   // panel, so the trigger never has to be hunted down in the panel header.
   Store.prototype.toggleInfoPanel = action(function () {

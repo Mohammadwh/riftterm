@@ -20,6 +20,7 @@ process.env.HOME = home
 app.setPath('home', home)
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms))
 let server
+const remoteExecs = []
 let completed = false
 let nextDialogSelection
 const nativeDialog = dialog.showOpenDialogSync.bind(dialog)
@@ -84,6 +85,31 @@ function registerWindow (win) {
       const pane = '.wb-remote-dock .sftp-remote-section'
       if (await evaluate('document.querySelectorAll(".wb-remote-dock .sftp-local-section").length')) throw new Error('Local files should not occupy the SSH browser')
       console.log('SSH_BROWSER_OK')
+      await waitFor('document.querySelector(".rift-server-overview")?.textContent.includes("electerm-fixture") && document.querySelector(".rift-server-overview")?.textContent.includes("5.15.0-generic") && document.querySelector(".rift-server-overview")?.textContent.includes("/bin/bash")', 'Server overview missing', 16000)
+      await waitFor('window.store.getThemeConfig().background === "#000000" && window.refs.get("term-"+window.store.activeTabId)?.term?.options.cursorBlink === true', 'Classic terminal style missing')
+      if (await evaluate('!!document.querySelector(".remote-monitor-bar")')) throw new Error('Resource monitor should be off initially')
+      if (remoteExecs.some(command => command.includes('/proc/stat') || command.includes('/proc/meminfo') || command.trim() === 'df -Pk')) throw new Error('Resource polling started before Monitor was enabled')
+      await click('.workbench-toolbar button[title=Monitor]')
+      await waitFor('document.querySelector(".workbench-toolbar button[title=Monitor]")?.getAttribute("aria-pressed") === "true"', 'Monitor button state')
+      await waitFor('document.querySelector(".remote-monitor-item-cpu")?.textContent.includes("%") && document.querySelector(".remote-monitor-item-memory")?.textContent.includes("38%") && document.querySelector(".remote-monitor-item-disks")?.textContent.includes("27%")', 'Live resource values missing', 16000)
+      const geometry = await evaluate('(() => { const bar = document.querySelector(".remote-monitor-bar").getBoundingClientRect(); const terminal = document.querySelector(".session-current .term-wrap").getBoundingClientRect(); const footer = document.querySelector(".main-footer").getBoundingClientRect(); return {barTop:bar.top,barBottom:bar.bottom,terminalBottom:terminal.bottom,footerTop:footer.top} })()')
+      console.log('MONITOR_GEOMETRY', JSON.stringify(geometry))
+      if (geometry.terminalBottom > geometry.barTop + 3 || Math.abs(geometry.barBottom - geometry.footerTop) > 3) throw new Error('Resource bar overlaps terminal or footer')
+      fs.writeFileSync(path.resolve(__dirname, '../work/riftterm-monitor.png'), (await win.webContents.capturePage()).toPNG())
+      await click('.workbench-toolbar button[title=Info]')
+      await waitFor('!document.querySelector(".rift-server-overview") && !!document.querySelector(".remote-monitor-bar")', 'Info toggle should not disable Monitor')
+      await click('.workbench-toolbar button[title=Info]')
+      await waitFor('!!document.querySelector(".rift-server-overview")', 'Server overview toggle')
+      await click('.workbench-toolbar button[title=Monitor]')
+      await waitFor('!document.querySelector(".remote-monitor-bar") && document.querySelector(".workbench-toolbar button[title=Monitor]")?.getAttribute("aria-pressed") === "false"', 'Monitor disable failed')
+      const resourceCount = () => remoteExecs.filter(command => command.includes('/proc/stat') || command.includes('/proc/meminfo') || command.trim() === 'df -Pk').length
+      await pause(500)
+      const afterStop = resourceCount()
+      await pause(5500)
+      if (resourceCount() !== afterStop) throw new Error('Resource polling continued after disabling Monitor')
+      console.log('CLASSIC_TERMINAL_OK')
+      console.log('SERVER_OVERVIEW_OK')
+      console.log('RESOURCE_MONITOR_OK')
       const inspectTerminal = () => evaluate(`(() => {
         const inst = window.refs.get('term-' + window.store.activeTabId)
         const term = inst?.term
@@ -93,7 +119,7 @@ function registerWindow (win) {
       })()`)
       await waitFor('!!document.querySelector(".session-current .rift-classic-terminal") && window.refs.get("term-" + window.store.activeTabId)?.term?.cols >= 40', 'Classic terminal not mounted')
       const classic = await inspectTerminal()
-      if (classic.visible !== 'rgb(30, 30, 30)' || classic.background !== '#1e1e1e' || classic.foreground !== '#d8d8d8' || classic.cursor !== 'block' || classic.cols < 40 || classic.rows < 10) throw new Error('Classic terminal mismatch: ' + JSON.stringify(classic))
+      if (classic.visible !== 'rgb(0, 0, 0)' || classic.background !== '#000000' || classic.foreground !== '#d8d8d8' || classic.cursor !== 'block' || classic.cols < 40 || classic.rows < 10) throw new Error('Classic terminal mismatch: ' + JSON.stringify(classic))
       console.log('CLASSIC_TERMINAL_OK', JSON.stringify(classic))
       await evaluate('window.store.setWorkbenchAppearance("light")')
       await waitFor('!document.querySelector(".wb-dark")', 'Light workspace theme')
@@ -196,7 +222,7 @@ function registerWindow (win) {
   })
 }
 app.on('browser-window-created', (_event, win) => registerWindow(win))
-startTestSshServer({ port: 0, rootDir: remote }).then(value => {
+startTestSshServer({ port: 0, rootDir: remote, onExec: command => remoteExecs.push(command) }).then(value => {
   server = value
   ensureKnownHostsEntry(server.address().port)
   require('../work/app/workbench-entry.js')

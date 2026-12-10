@@ -1,10 +1,12 @@
+import { mergeKeywordPreset } from './keyword-presets'
+
 // Original RiftTerm palette, inspired by classic MobaXterm-style terminals.
 // Keep the terminal background independent of the desktop light/dark theme.
 export const classicTerminalTheme = Object.freeze({
-  background: '#1e1e1e',
+  background: '#000000',
   foreground: '#d8d8d8',
-  cursor: '#dedede',
-  cursorAccent: '#1e1e1e',
+  cursor: '#7cfc9a',
+  cursorAccent: '#000000',
   selectionBackground: '#515865',
   selectionInactiveBackground: '#3e434d',
   selectionForeground: '#ffffff',
@@ -26,17 +28,19 @@ export const classicTerminalTheme = Object.freeze({
   brightWhite: '#f5f5f5'
 })
 
-export const classicTerminalFont = 'Liberation Mono, DejaVu Sans Mono, monospace'
+export const classicTerminalFont = 'Consolas, Liberation Mono, DejaVu Sans Mono, monospace'
 const upstreamFont = 'Maple Mono, mono, courier-new, courier, monospace'
 
 export function getClassicTerminalConfig (config) {
   return {
     ...config,
     fontFamily: !config.fontFamily || config.fontFamily === upstreamFont ? classicTerminalFont : config.fontFamily,
-    fontSize: !config.fontSize || config.fontSize === 16 ? 14 : config.fontSize,
+    fontSize: !config.fontSize || config.fontSize === 16 ? 13 : config.fontSize,
+    copyWhenSelect: config.copyWhenSelect ?? true,
     cursorStyle: 'block',
-    cursorBlink: false,
-    lineHeight: 1.05,
+    cursorBlink: true,
+    lineHeight: 1.15,
+    keywords: globalThis.window?.store?.workbenchLogColors ? mergeKeywordPreset(config.keywords || [], classicLogPreset) : config.keywords,
     letterSpacing: 0,
     riftClassicTerminal: true
   }
