@@ -211,7 +211,7 @@ export default () => {
     shortcutBarKbOffset: 0,
 
     // sidebar
-    openedSideBar: ls.getItem(openedSidebarKey) ?? 'bookmarks',
+    openedSideBar: window.localStorage.getItem(openedSidebarKey) ?? 'bookmarks',
     _leftSidePanelWidth: parseInt(ls.getItem(leftSidePanelWidthKey), 10) || 300,
     // whether the far-left icon bar is open (hide/show works on every platform)
     _leftSideBarOpen: leftSideBarOpen,

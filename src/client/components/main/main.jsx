@@ -158,7 +158,7 @@ export default auto(function Index (props) {
   const remoteMonitorBarVisible = isRemoteMonitorBarVisible(store)
   const cls = classnames({
     loaded: configLoaded,
-    "workbench-desktop": !store.isMobile,
+    'workbench-desktop': !store.isMobile,
     'not-webapp': !window.et.isWebApp,
     // the frame is the system one (macOS traffic lights, Linux/Windows title
     // bar). Also true in Windows WCO mode, where the caption buttons are drawn
